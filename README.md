@@ -14,7 +14,7 @@ TotalCollect is a free panel for Premiere Pro. Use it to hand a project to anoth
 
 1. **Install.** Download the latest release and run the file ending in `Setup.exe`. You need Windows, Premiere Pro 25.6 or newer and the Creative Cloud app. Setup is not signed yet, so Windows may warn you. Choose **More info**, then **Run anyway**.
 2. **Pick.** In Premiere, open **Window > UXP Plugins > TotalCollect**. Tick the sequences you want and choose how the folder is organised.
-3. **Package.** Press **Package** and wait for the green tick. Send or store the whole folder.
+3. **Package.** Press **Package**, choose where the folder goes and wait for the big tick. Send or store the whole folder.
 
 ## What goes in the folder
 
