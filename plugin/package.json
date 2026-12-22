@@ -1,0 +1,9 @@
+{
+  "name": "totalcollect-uxp",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node node_modules/esbuild/bin/esbuild src/panel.js --bundle --format=iife --target=chrome100 --inject:src/encoding.js --loader:.jsx=text --external:uxp --external:premierepro --external:fs --external:os --outfile=panel.js"
+  },
+  "devDependencies": { "esbuild": "0.28.2" }
+}

@@ -1,0 +1,3 @@
+{ "name": "totalcollect-film", "private": true, "type": "module",
+  "scripts": { "score": "node score.mjs", "still": "node render.mjs still", "render": "node render.mjs film" },
+  "dependencies": { "three": "0.170.0", "playwright-core": "1.63.0" } }

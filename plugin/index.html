@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>TotalCollect</title>
+  <style>
+    /* UXP draws native buttons, checkboxes and selects itself, so every control here is a styled div (see docs/decisions.md). */
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; padding: 0; }
+    body { display: flex; flex-direction: column; overflow: hidden; background: #171615; color: #f6f4f2;
+      font-family: var(--uxp-host-font-family, "Segoe UI", sans-serif); font-size: 13px; line-height: 18px; }
+    #scroll { flex: 1 1 auto; min-height: 0; overflow-x: hidden; overflow-y: auto; padding: 14px 12px 4px 12px; }
+    #foot { flex: none; padding: 12px; background: #1f1e1c; border-top: 1px solid #312f2d; }
+    #foot.hidden, .hidden { display: none; }
+
+    .head { display: flex; flex-direction: row; align-items: center; margin: 0 4px 16px 4px; }
+    .head .names { flex: 1 1 auto; min-width: 0; }
+    .head img { flex: none; width: 48px; height: 48px; margin-right: 12px; }
+    .title { font-size: 17px; line-height: 22px; font-weight: bold; }
+    .cut { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .wrap { overflow-wrap: anywhere; }
+    .soft { color: #b5b0ac; }
+    .small { font-size: 12px; line-height: 16px; }
+
+    .section { margin-bottom: 20px; }
+    .section-head { display: flex; flex-direction: row; align-items: center; min-height: 24px; margin: 0 4px 6px 4px; }
+    .section-head .name { flex: 1 1 auto; font-weight: bold; }
+    .group { background: #242220; border-radius: 12px; }
+    .group + .group, .alert + .soft { margin-top: 10px; }
+    .group + .alert { margin: 10px 0 0 0; }
+    #elapsed { margin-top: 12px; }
+    .hint { padding: 7px 4px 0 4px; }
+    .item { padding: 0 12px; }
+    .item.roomy { padding-bottom: 12px; }
+    .item + .item { border-top: 1px solid #35322f; }
+    .row { display: flex; flex-direction: row; align-items: center; min-height: 40px; }
+    .row .text { flex: 1 1 auto; min-width: 0; padding: 8px 8px 8px 0; }
+    .press { cursor: pointer; }
+    .press:focus, .button:focus { outline: 2px solid #f3e2d1; }
+
+    .maker { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; margin: 0 4px 12px 4px; }
+    .maker .text { margin-right: 6px; }
+
+    .link { flex: none; padding: 3px 6px; border-radius: 6px; color: #ecd9c6; cursor: pointer; }
+    .link:hover { background: #35312e; }
+
+    .stage > * { flex: none; }
+    .button { display: flex; flex-direction: row; align-items: center; justify-content: center; flex: 1 1 0; min-height: 34px; padding: 8px 12px; border-radius: 9px; background-color: #3c3a39; color: #ffffff;
+      background-image: url("art-quiet.png"); background-size: 100% 100%; background-repeat: no-repeat;
+      text-align: center; cursor: pointer; white-space: nowrap; }
+    .button:hover { opacity: .88; }
+    .button:active { opacity: .76; }
+    .button.primary { min-height: 42px; padding: 12px; border-radius: 10px; background-color: #f0912f; background-image: url("art-go.png"); color: #2b1103; font-size: 14px; font-weight: bold; }
+    .button.blocked { background-color: #302e2d; background-image: none; color: #b5b0ac; cursor: default; }
+    .button.fit { flex: none; }
+    .buttons { display: flex; flex-direction: row; margin-top: 8px; }
+    .buttons .button + .button { margin-left: 8px; }
+
+    .info { flex: none; width: 24px; height: 24px; padding: 3px; margin-right: 6px; cursor: pointer; }
+    .info div { width: 18px; height: 18px; border-radius: 9px; background: #403c39; color: #ece8e4; font-size: 12px; line-height: 14px;
+      font-weight: bold; display: flex; flex-direction: row; align-items: center; justify-content: center; }
+    .info:hover div { background: #57514c; }
+    .info.open div { background: #e4d7ca; color: #211c18; }
+    .explain { padding: 0 0 12px 0; color: #dcd7d2; font-size: 12px; line-height: 17px; }
+    .now { margin-top: 6px; padding-left: 8px; border-left: 3px solid #7d7670; }
+    .now.on { border-left-color: #e4d7ca; }
+    .why { color: #b5b0ac; font-size: 12px; line-height: 16px; }
+
+    /* The lit parts are pictures (brand/logo/src/panel-art.mjs): UXP cannot blur, so CSS cannot draw this light. */
+    .switch { flex: none; position: relative; width: 40px; height: 24px; }
+    .switch img { position: absolute; left: 0; top: 0; width: 40px; height: 24px; }
+    .switch div { position: absolute; left: 2px; top: 2px; width: 20px; height: 20px; }
+    .switch div img { width: 20px; height: 20px; }
+    .switch.on div { left: 18px; }
+    .switch.fixed { opacity: .5; }
+
+    .segments { display: flex; flex-direction: row; padding: 2px; border-radius: 9px; background: #171615; }
+    .segment { flex: 1 1 0; min-width: 0; padding: 5px 4px; border-radius: 7px; text-align: center; cursor: pointer; }
+    .segment:hover { background-color: #2f2c2a; }
+    .segment.on { background-color: #58524d; background-image: url("art-pick.png"); background-size: 100% 100%; background-repeat: no-repeat; color: #ffffff; font-weight: bold; }
+
+    .tick { flex: none; width: 22px; height: 22px; }
+    .shape { flex: none; width: 46px; height: 46px; margin-right: 10px; display: flex; flex-direction: row; align-items: center; justify-content: center; }
+
+    .cards { display: flex; flex-direction: row; flex-wrap: wrap; margin: 0 -4px; }
+    .card { flex: 1 1 124px; min-width: 0; margin: 0 4px 8px 4px; padding: 10px; border-radius: 12px; border: 2px solid #242220;
+      background-color: #242220; cursor: pointer; }
+    .card:hover { background-color: #2f2c2a; border-color: #2f2c2a; }
+    .card.on { background-color: #35312e; background-image: url("art-lit.png"); background-size: 100% 100%; background-repeat: no-repeat; border-color: #d3c3b3; }
+    .card .name { font-weight: bold; }
+    .card.on .soft { color: #d9d0c8; }
+
+    .folders { display: flex; flex-direction: row; flex-wrap: wrap; padding: 10px 12px 2px 12px; }
+    .folder { display: flex; flex-direction: row; align-items: center; margin: 0 16px 10px 0; min-width: 0; max-width: 100%; }
+    .glyph { flex: none; width: 28px; height: 28px; margin-right: 8px; }
+
+    .alert { margin-bottom: 12px; padding: 10px 12px; border-radius: 10px; background: #3d3117; color: #ffe2a3; }
+    .alert.bad { background: #4a2323; color: #ffd0cc; }
+    .effect { display: flex; flex-direction: row; padding-top: 6px; }
+    .effect .name { flex: 1 1 auto; min-width: 0; color: #ffffff; }
+
+    input { flex: 1 1 auto; min-width: 0; height: 30px; margin: 0 8px 0 0; padding: 4px 8px; border: 1px solid #57514c; border-radius: 8px;
+      background: #171615; color: #f6f4f2; font-size: 13px; }
+    .chips { display: flex; flex-direction: row; flex-wrap: wrap; padding-bottom: 4px; }
+    .chip { margin: 0 6px 6px 0; padding: 4px 10px; border-radius: 12px; background: #3c3a39; cursor: pointer; }
+    .chip:hover { background: #4b4744; }
+
+    .stage { display: flex; flex-direction: column; align-items: stretch; padding: 28px 8px 20px 8px; text-align: center; }
+    .percent { font-size: 44px; line-height: 50px; font-weight: bold; }
+    .badge { width: 104px; height: 104px; margin: 0 0 16px 0; align-self: center; }
+    /* One strip with 26 states of the logo closing; the margin picks the state. */
+    .ring { width: 160px; height: 160px; margin: 0 0 8px 0; align-self: center; overflow: hidden; }
+    .ring img { display: block; width: 4160px; height: 160px; }
+    .steps { margin-top: 16px; text-align: left; }
+    .step { display: flex; flex-direction: row; align-items: center; min-height: 32px; color: #b5b0ac; }
+    .step .dot { flex: none; width: 20px; height: 20px; margin-right: 10px; }
+    .step.active { color: #ffffff; font-weight: bold; }
+    .step.done { color: #f6f4f2; }
+    .facts { display: flex; flex-direction: row; margin: 18px 0; }
+    .fact { flex: 1 1 0; min-width: 0; padding: 10px 4px; border-radius: 12px; background: #242220; text-align: center; }
+    .fact + .fact { margin-left: 8px; }
+    .fact .value { font-size: 17px; line-height: 22px; font-weight: bold; }
+    .note { padding: 9px 0; font-size: 12px; line-height: 17px; overflow-wrap: anywhere; text-align: left; }
+  </style>
+</head>
+<body>
+  <div id="scroll">
+    <div id="registrationWarning" class="alert bad hidden" role="alert">An older TotalCollect is still installed. Close Premiere and run TotalCollect Setup again to remove it.</div>
+    <div id="view"></div>
+  </div>
+  <div id="foot">
+    <div id="summary" class="small soft cut" style="margin: 0 2px 8px 2px"></div>
+    <div id="message" class="small hidden" role="status" style="margin: 0 2px 8px 2px"></div>
+    <div id="collect" class="button primary" role="button" tabindex="0">Package</div>
+    <div class="buttons"><div id="analyse" class="button" role="button" tabindex="0">Preview without copying</div></div>
+  </div>
+  <script src="panel.js"></script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+node_modules/
+target/
+/out/
+/dist/
+/plugin/panel.js
+/setup/build/
+/setup/dist/
+/promo/work/
+/promo/out/
+*.log
+*.ccx
+.env
+.DS_Store
+Thumbs.db
+# Real projects stay out. Sample projects live in fixtures/.
+*.prproj
+*.aep
+!/fixtures/**

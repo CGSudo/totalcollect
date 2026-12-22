@@ -1,0 +1,27 @@
+# TotalCollect for Premiere Pro
+
+> Free, open-source panel for Premiere Pro that copies a project and every file it uses into one folder, including linked After Effects projects and their footage, then reconnects and checks every link. Windows. Mac is planned. Made by CG Sudo. Apache-2.0. Not affiliated with or endorsed by Adobe.
+
+Needs Premiere Pro 25.6 or newer and the Creative Cloud app. Originals are never changed. Copies for Premiere 2024, 2025 and 2026 are best effort. Adobe Fonts are listed, not copied.
+
+## Use it
+
+- [Website](https://cgsudo.github.io/totalcollect/)
+- [Download](https://github.com/CGSudo/totalcollect/releases/latest)
+- [README](https://raw.githubusercontent.com/CGSudo/totalcollect/main/README.md): what it does, steps and limits
+- [User guide](https://raw.githubusercontent.com/CGSudo/totalcollect/main/docs/user-guide.md): every button and option
+
+## Work on it
+
+- [AGENTS.md](https://raw.githubusercontent.com/CGSudo/totalcollect/main/AGENTS.md): start here, with rules, commands and where to change things
+- [How it works](https://raw.githubusercontent.com/CGSudo/totalcollect/main/docs/architecture.md): steps, parts and data flow
+- [Development guide](https://raw.githubusercontent.com/CGSudo/totalcollect/main/docs/development.md): setup, tests, adding a feature, releases
+- [File formats](https://raw.githubusercontent.com/CGSudo/totalcollect/main/docs/formats.md): what is inside .prproj and .aep files
+- [Premiere panel limits](https://raw.githubusercontent.com/CGSudo/totalcollect/main/docs/premiere-uxp.md)
+- [Decisions](https://raw.githubusercontent.com/CGSudo/totalcollect/main/docs/decisions.md): dated, with reasons
+- [Known gaps and roadmap](https://raw.githubusercontent.com/CGSudo/totalcollect/main/docs/roadmap.md)
+- [How AI was used](https://raw.githubusercontent.com/CGSudo/totalcollect/main/docs/ai-workflow.md)
+
+## Contact
+
+- CG Sudo: https://www.linkedin.com/in/cgsudo, cgsudo@proton.me

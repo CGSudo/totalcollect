@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TotalCollect for Premiere Pro: collect files, AE and fonts</title>
+<meta name="description" content="Free panel for Premiere Pro. Copy a project with its footage, After Effects projects, fonts and LUTs into one folder, with every link checked. For Windows.">
+<link rel="canonical" href="https://cgsudo.github.io/totalcollect/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TotalCollect">
+<meta property="og:title" content="TotalCollect for Premiere Pro: collect files, AE and fonts">
+<meta property="og:description" content="Free panel for Premiere Pro. Copy a project with its footage, After Effects projects, fonts and LUTs into one folder, with every link checked. For Windows.">
+<meta property="og:url" content="https://cgsudo.github.io/totalcollect/">
+<meta property="og:image" content="https://cgsudo.github.io/totalcollect/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The TotalCollect logo beside the words: One folder. Nothing missing.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#fbfaf9">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#100f0f">
+<link rel="icon" href="./assets/favicon-48.png" sizes="48x48" type="image/png">
+<link rel="apple-touch-icon" href="./assets/icon-192.png">
+<link rel="preload" href="./assets/inter-tight.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="./assets/site.css">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "WebSite",
+   "@id": "https://cgsudo.github.io/totalcollect/#site",
+   "url": "https://cgsudo.github.io/totalcollect/",
+   "name": "TotalCollect",
+   "inLanguage": "en",
+   "publisher": {
+    "@id": "https://cgsudo.github.io/totalcollect/#maker"
+   }
+  },
+  {
+   "@type": "SoftwareApplication",
+   "@id": "https://cgsudo.github.io/totalcollect/#app",
+   "name": "TotalCollect",
+   "alternateName": "TotalCollect for Premiere Pro",
+   "url": "https://cgsudo.github.io/totalcollect/",
+   "description": "Free panel for Premiere Pro. Copy a project with its footage, After Effects projects, fonts and LUTs into one folder, with every link checked. For Windows.",
+   "applicationCategory": "MultimediaApplication",
+   "applicationSubCategory": "Video editing panel",
+   "operatingSystem": "Windows",
+   "softwareRequirements": "Premiere Pro 25.6 or newer, Creative Cloud app",
+   "softwareVersion": "0.6.3",
+   "downloadUrl": "https://github.com/CGSudo/totalcollect/releases/latest",
+   "license": "https://www.apache.org/licenses/LICENSE-2.0",
+   "isAccessibleForFree": true,
+   "image": "https://cgsudo.github.io/totalcollect/assets/og.png",
+   "screenshot": "https://cgsudo.github.io/totalcollect/assets/panel-setup.webp",
+   "offers": {
+    "@type": "Offer",
+    "price": 0,
+    "priceCurrency": "USD"
+   },
+   "author": {
+    "@id": "https://cgsudo.github.io/totalcollect/#maker"
+   },
+   "featureList": [
+    "Copies linked After Effects projects with their footage",
+    "Copies installed fonts, LUTs and Motion Graphics templates",
+    "Reconnects and checks every link in the copy",
+    "Sorts files by type, by bin, by drive or into one folder",
+    "Can add a best-effort copy for Premiere 2024, 2025 or 2026"
+   ]
+  },
+  {
+   "@type": "Person",
+   "@id": "https://cgsudo.github.io/totalcollect/#maker",
+   "name": "CG Sudo",
+   "url": "https://github.com/CGSudo",
+   "email": "mailto:cgsudo@proton.me",
+   "sameAs": [
+    "https://www.linkedin.com/in/cgsudo",
+    "https://github.com/CGSudo"
+   ]
+  },
+  {
+   "@type": "VideoObject",
+   "@id": "https://cgsudo.github.io/totalcollect/#film",
+   "name": "TotalCollect for Premiere Pro in 15 seconds",
+   "description": "Scattered clips, After Effects projects and fonts are collected, sorted and relinked into one folder.",
+   "thumbnailUrl": "https://cgsudo.github.io/totalcollect/assets/film-poster.webp",
+   "contentUrl": "https://cgsudo.github.io/totalcollect/assets/film.mp4",
+   "uploadDate": "2026-12-22T00:00:00+05:30",
+   "duration": "PT15S"
+  },
+  {
+   "@type": "FAQPage",
+   "@id": "https://cgsudo.github.io/totalcollect/#faq",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "Is TotalCollect free?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Yes. It is free to use, at work too, and the source code is open under the Apache-2.0 licence."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Does it collect After Effects projects linked with Dynamic Link?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Yes. It copies each linked After Effects project and the footage inside it, then points the copied Premiere project at the copied After Effects projects. The compositions stay editable. Save your After Effects projects first, because TotalCollect packages the last saved version."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "How is it different from Project Manager in Premiere?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Project Manager copies or transcodes the media in your sequences. It does not gather the footage inside linked After Effects projects, though it can flatten those compositions into video clips. TotalCollect keeps them editable, adds the fonts and LUTs, and checks every link in the copy. Project Manager can trim and transcode clips, and TotalCollect does not."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Does it change my original files?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "No. It never changes, moves or deletes your media or After Effects projects. It saves the Premiere project you have open, then works only on copies."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Does it copy fonts?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "It copies installed fonts, with every weight and style of each family you use. Fonts that come only from Adobe Fonts are listed in the readme instead, because Adobe's licence does not allow copying them."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Does the other person need TotalCollect?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "No. They open the Premiere project in the folder like any other project. They need the same Premiere and After Effects version or newer, and any third-party effects you used."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Can I package only some sequences?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Yes. Tick the ones you want. Nested sequences come along when a ticked sequence uses them."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Does it upload anything?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "No. The panel does not ask Premiere for network access. Your files go from your drive to the folder you choose."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Does it work on a Mac?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Not yet. TotalCollect runs on Windows today, and a Mac version is planned."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Can I package many projects at once?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Yes, from the command line. TotalCollect.exe does the same job without opening Premiere, so you can run it overnight."
+     }
+    }
+   ]
+  }
+ ]
+}
+</script>
+<script type="module" src="./assets/gather.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+<a class="brand" href="./"><img src="./assets/favicon-48.png" width="28" height="28" alt="">TotalCollect</a>
+<nav aria-label="Main">
+<a href="./#how">How it works</a>
+<a class="keep" href="./#guides">Guides</a>
+<a href="./#questions">Questions</a>
+</nav>
+<a class="button slim honey" href="./#download">Download</a>
+</div></header>
+<main id="main">
+<div class="hero" id="top">
+<script>matchMedia('(prefers-reduced-motion: reduce)').matches || document.currentScript.parentNode.classList.add('gathering')</script>
+<div class="wrap">
+<div class="words">
+<h1>One folder.<br>Nothing missing.</h1>
+<p class="lede">TotalCollect for Premiere Pro copies a project with its footage, After Effects projects and fonts into one folder, and checks every link.</p>
+<div class="actions"><a class="button honey" href="https://github.com/CGSudo/totalcollect/releases/latest">Download for Windows</a><a href="#how">See how it works</a></div>
+<p class="small soft">Free and open source. Mac version planned.</p>
+</div>
+<div class="mark"><img class="ring" src="./assets/ring.webp" width="800" height="800" alt="The TotalCollect logo: a peach ring around an orange tile"><img class="core" src="./assets/tile.webp" width="800" height="800" alt=""></div>
+</div>
+</div>
+<section class="film"><div class="wrap"><div class="holder wax"><video controls playsinline preload="none" width="1920" height="1080" poster="./assets/film-poster.webp" aria-label="TotalCollect in 15 seconds"><source src="./assets/film.mp4" type="video/mp4"></video></div><p class="small soft">Not affiliated with or endorsed by Adobe.</p></div></section>
+<section><div class="wrap">
+<h2>If the edit uses it, it comes along</h2>
+<ul class="icons">
+<li><img class="lit" src="./assets/icon-footage.webp" width="400" height="400" loading="lazy" alt=""><h3>Footage</h3><p>Every clip and still, copied once</p></li>
+<li><img class="lit" src="./assets/icon-effects.webp" width="400" height="400" loading="lazy" alt=""><h3>After Effects</h3><p>Linked projects with their own footage, still editable</p></li>
+<li><img class="lit" src="./assets/icon-fonts.webp" width="400" height="400" loading="lazy" alt=""><h3>Fonts</h3><p>The whole installed family</p></li>
+<li><img class="lit" src="./assets/icon-sound.webp" width="400" height="400" loading="lazy" alt=""><h3>Sound</h3><p>Music, voice and effects</p></li>
+<li><img class="lit" src="./assets/icon-looks.webp" width="400" height="400" loading="lazy" alt=""><h3>Looks</h3><p>The LUTs behind your grade</p></li>
+</ul>
+<p class="soft">Motion Graphics templates, camera files and proxies come too, with a readme for the person who opens it.</p>
+</div></section>
+<section id="how"><div class="wrap use">
+<div><h2>Tick, package, send</h2>
+<ol>
+<li><h3>Tick your sequences</h3><p>All of them packages the whole project. A few of them packages only the media they use.</p></li>
+<li><h3>Press Package</h3><p>TotalCollect copies the files and connects the copied projects to the copies.</p></li>
+<li><h3>Send the folder</h3><p>The big tick means every link was checked. If something is missing, the panel names the file and the reason.</p></li>
+</ol></div>
+<div class="holder wax"><img src="./assets/panel-setup.webp" width="760" height="1520" loading="lazy" alt="The TotalCollect panel in Premiere with three sequences ticked, a separate folder chosen, files organised by type and a glowing orange button labelled Package the whole project"></div>
+</div></section>
+<section><div class="wrap">
+<h2>Sorted the way you work</h2>
+<p class="lede">One example project, packaged four ways.</p>
+<div class="picker milk" role="group" aria-label="How the folder is organised" hidden>
+<button type="button" class="honey" aria-pressed="true" aria-controls="shelf-0">By type</button>
+<button type="button" aria-pressed="false" aria-controls="shelf-1">Like my bins</button>
+<button type="button" aria-pressed="false" aria-controls="shelf-2">Like my drive</button>
+<button type="button" aria-pressed="false" aria-controls="shelf-3">One folder</button>
+</div>
+<div class="shelves">
+<ul class="shelf" id="shelf-0" aria-label="By type">
+<li><img class="pic" src="./assets/icon-folder.webp" width="400" height="400" loading="lazy" alt=""><strong>Video</strong><span>7 files</span></li>
+<li><img class="pic" src="./assets/icon-folder.webp" width="400" height="400" loading="lazy" alt=""><strong>Images</strong><span>3 files</span></li>
+<li><img class="pic" src="./assets/icon-folder.webp" width="400" height="400" loading="lazy" alt=""><strong>Music</strong><span>2 files</span></li>
+<li><img class="pic" src="./assets/icon-folder.webp" width="400" height="400" loading="lazy" alt=""><strong>After Effects</strong><span>2 projects</span></li>
+<li><img class="pic" src="./assets/icon-folder.webp" width="400" height="400" loading="lazy" alt=""><strong>LUTs</strong><span>1 file</span></li>
+</ul>
+<ul class="shelf" id="shelf-1" aria-label="Like my bins" data-off>
+<li><img class="pic" src="./assets/icon-folder.webp" width="400" height="400" loading="lazy" alt=""><strong>Roastery</strong><span>3 files</span></li>
+<li><img class="pic" src="./assets/icon-folder.webp" width="400" height="400" loading="lazy" alt=""><strong>Cafe</strong><span>3 files</span></li>
+<li><img class="pic" src="./assets/icon-folder.webp" width="400" height="400" loading="lazy" alt=""><strong>Graphics</strong><span>6 files</span></li>
+<li><img class="pic" src="./assets/icon-folder.webp" width="400" height="400" loading="lazy" alt=""><strong>Sound</strong><span>2 files</span></li>
+<li><img class="pic" src="./assets/icon-folder.webp" width="400" height="400" loading="lazy" alt=""><strong>LUTs</strong><span>1 file</span></li>
+</ul>
+<ul class="shelf" id="shelf-2" aria-label="Like my drive" data-off>
+<li><img class="pic" src="./assets/icon-folder.webp" width="400" height="400" loading="lazy" alt=""><strong>Day 1</strong><span>3 files</span></li>
+<li><img class="pic" src="./assets/icon-folder.webp" width="400" height="400" loading="lazy" alt=""><strong>Day 2</strong><span>3 files</span></li>
+<li><img class="pic" src="./assets/icon-folder.webp" width="400" height="400" loading="lazy" alt=""><strong>Northwind Coffee</strong><span>4 files</span></li>
+<li><img class="pic" src="./assets/icon-folder.webp" width="400" height="400" loading="lazy" alt=""><strong>Downloads</strong><span>2 files</span></li>
+<li><img class="pic" src="./assets/icon-folder.webp" width="400" height="400" loading="lazy" alt=""><strong>Music</strong><span>2 files</span></li>
+<li><img class="pic" src="./assets/icon-folder.webp" width="400" height="400" loading="lazy" alt=""><strong>LUTs</strong><span>1 file</span></li>
+</ul>
+<ul class="shelf" id="shelf-3" aria-label="One folder" data-off>
+<li><img class="pic" src="./assets/icon-folder.webp" width="400" height="400" loading="lazy" alt=""><strong>Northwind Coffee</strong><span>14 files</span></li>
+<li><img class="pic" src="./assets/icon-folder.webp" width="400" height="400" loading="lazy" alt=""><strong>Titles (Footage)</strong><span>1 file</span></li>
+<li><img class="pic" src="./assets/icon-folder.webp" width="400" height="400" loading="lazy" alt=""><strong>Map animation (Footage)</strong><span>1 file</span></li>
+<li><img class="pic" src="./assets/icon-folder.webp" width="400" height="400" loading="lazy" alt=""><strong>LUTs</strong><span>1 file</span></li>
+</ul>
+</div>
+<script>
+{
+  const picker = document.querySelector('.picker'), buttons = [...picker.children], shelves = document.querySelectorAll('.shelf');
+  picker.hidden = false;
+  buttons.forEach((button, i) => button.addEventListener('click', () => {
+    buttons.forEach((b, j) => { b.setAttribute('aria-pressed', i === j); b.classList.toggle('honey', i === j); });
+    shelves.forEach((shelf, j) => shelf.toggleAttribute('data-off', i !== j));
+  }));
+}
+</script>
+</div></section>
+<section><div class="wrap split">
+<img class="lit" src="./assets/icon-read.webp" width="400" height="400" loading="lazy" alt="">
+<div class="stack"><h2>Your originals are only read</h2>
+<p class="lede">TotalCollect works on copies. When it has finished, it opens the copied projects and follows every link to a file inside the package.</p></div>
+</div></section>
+<section><div class="wrap split flip">
+<div class="stack"><h2>For people on an older Premiere</h2>
+<p class="lede">Add a second copy for 2024, 2025 or 2026. TotalCollect lists the newer Premiere effects that may be missing there.</p>
+<p class="soft">Treat it as a best effort. I have not tested these copies in the real 2024 to 2026 apps, so open one before you rely on it. <a href="./guides/open-newer-premiere-project-in-older-version/">What each method loses</a></p></div>
+<img class="lit" src="./assets/icon-older.webp" width="400" height="400" loading="lazy" alt="">
+</div></section>
+<section><div class="wrap half">
+<h2>What it cannot do</h2>
+<ul class="lines">
+<li><h3>Save After Effects for you</h3><p>It takes the last saved version, so save those projects first.</p></li>
+<li><h3>Copy Adobe Fonts</h3><p>The licence does not allow it. The readme lists them to activate.</p></li>
+<li><h3>Bring third-party effects</h3><p>The other computer needs the same plugins installed.</p></li>
+<li><h3>Read .aepx projects</h3><p>Save them as .aep, or their footage stays behind.</p></li>
+<li><h3>Follow paths typed into expressions</h3><p>You get a warning when an After Effects expression may read a file.</p></li>
+</ul>
+</div></section>
+<section id="download"><div class="wrap"><div class="slab wax">
+<div><h2>Free for everyone</h2>
+<div class="actions"><a class="button honey" href="https://github.com/CGSudo/totalcollect/releases/latest">Download for Windows</a><a href="https://github.com/CGSudo/totalcollect">View the source</a></div>
+<p class="small">Open source under Apache-2.0. If you change it and share it, keep the credit to CG Sudo.</p></div>
+<div><h3>Install it once</h3>
+<ol>
+<li>Save your work and close Premiere, After Effects and Media Encoder</li>
+<li>Run the installer from the download</li>
+<li>In Premiere, open <strong>Window &gt; UXP Plugins &gt; TotalCollect</strong></li>
+</ol>
+<p class="small">Needs Windows, Premiere 25.6 or newer and the Creative Cloud app. A Mac version is planned.</p></div>
+</div></div></section>
+<section id="questions"><div class="wrap half">
+<h2>Questions</h2>
+<div class="faq">
+<details><summary>Is TotalCollect free?</summary><p>Yes. It is free to use, at work too, and the source code is open under the Apache-2.0 licence.</p></details>
+<details><summary>Does it collect After Effects projects linked with Dynamic Link?</summary><p>Yes. It copies each linked After Effects project and the footage inside it, then points the copied Premiere project at the copied After Effects projects. The compositions stay editable. Save your After Effects projects first, because TotalCollect packages the last saved version.</p></details>
+<details><summary>How is it different from Project Manager in Premiere?</summary><p>Project Manager copies or transcodes the media in your sequences. It does not gather the footage inside linked After Effects projects, though it can flatten those compositions into video clips. TotalCollect keeps them editable, adds the fonts and LUTs, and checks every link in the copy. Project Manager can trim and transcode clips, and TotalCollect does not.</p></details>
+<details><summary>Does it change my original files?</summary><p>No. It never changes, moves or deletes your media or After Effects projects. It saves the Premiere project you have open, then works only on copies.</p></details>
+<details><summary>Does it copy fonts?</summary><p>It copies installed fonts, with every weight and style of each family you use. Fonts that come only from Adobe Fonts are listed in the readme instead, because Adobe's licence does not allow copying them.</p></details>
+<details><summary>Does the other person need TotalCollect?</summary><p>No. They open the Premiere project in the folder like any other project. They need the same Premiere and After Effects version or newer, and any third-party effects you used.</p></details>
+<details><summary>Can I package only some sequences?</summary><p>Yes. Tick the ones you want. Nested sequences come along when a ticked sequence uses them.</p></details>
+<details><summary>Does it upload anything?</summary><p>No. The panel does not ask Premiere for network access. Your files go from your drive to the folder you choose.</p></details>
+<details><summary>Does it work on a Mac?</summary><p>Not yet. TotalCollect runs on Windows today, and a Mac version is planned.</p></details>
+<details><summary>Can I package many projects at once?</summary><p>Yes, from the command line. <code>TotalCollect.exe</code> does the same job without opening Premiere, so you can run it overnight.</p></details>
+</div>
+</div></section>
+<section id="guides"><div class="wrap half">
+<div class="stack"><h2>Guides</h2><p class="soft">How to do the job by hand, with or without TotalCollect.</p></div>
+<ul class="lines">
+<li><a href="./guides/premiere-project-with-after-effects/">Collect a Premiere project with its After Effects files</a><p>What Project Manager leaves behind, and how to gather both by hand</p></li>
+<li><a href="./guides/send-premiere-project/">Send a Premiere project to someone else</a><p>A checklist of what has to travel, and a test before you send</p></li>
+<li><a href="./guides/fix-missing-media/">Fix missing media in Premiere</a><p>Relink offline clips and compositions, and stop it happening again</p></li>
+<li><a href="./guides/open-newer-premiere-project-in-older-version/">Open a newer Premiere project in an older version</a><p>What Adobe offers, what else exists and what each one loses</p></li>
+</ul>
+</div></section>
+<section id="maker"><div class="wrap maker">
+<h2>I'm CG Sudo</h2>
+<p class="lede">I built TotalCollect so that handing over a project is one step. If it misses a file or gets something wrong, tell me what happened.</p>
+<div class="actions"><a href="https://www.linkedin.com/in/cgsudo">LinkedIn</a><a href="mailto:cgsudo@proton.me">cgsudo@proton.me</a><a href="https://github.com/CGSudo">GitHub</a></div>
+</div></section>
+</main>
+<footer><div class="wrap small">
+<div class="actions">
+<a href="./#how">How it works</a>
+<a href="./#guides">Guides</a>
+<a href="./#questions">Questions</a>
+<a href="https://github.com/CGSudo/totalcollect">Source code</a>
+<a href="https://www.linkedin.com/in/cgsudo">LinkedIn</a>
+<a href="mailto:cgsudo@proton.me">cgsudo@proton.me</a>
+</div>
+<p>TotalCollect for Premiere Pro, by CG Sudo. Apache-2.0 licence. Not affiliated with or endorsed by Adobe. Adobe, Premiere Pro and After Effects are trademarks of Adobe.</p>
+</div></footer>
+</body>
+</html>

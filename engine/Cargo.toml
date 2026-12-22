@@ -1,0 +1,25 @@
+[package]
+name = "totalcollect"
+version = "0.6.3"
+edition = "2021"
+description = "TotalCollect engine: collect Premiere projects with Dynamic Link After Effects footage"
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "TotalCollect"
+path = "src/main.rs"
+
+[dependencies]
+flate2 = "1"
+sha2 = "0.10"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+rayon = "1"
+unicode-normalization = "0.1"
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true

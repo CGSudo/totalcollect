@@ -1,0 +1,23 @@
+{
+  "name": "totalcollect",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "description": "Put a Premiere Pro project and every file it uses into one folder, with every link working",
+  "homepage": "https://cgsudo.github.io/totalcollect/",
+  "repository": "github:CGSudo/totalcollect",
+  "author": "CG Sudo <cgsudo@proton.me>",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "setup": "npm --prefix plugin install --no-package-lock --no-audit --no-fund",
+    "build": "npm --prefix plugin run build",
+    "test": "node --test \"tools/*.test.mjs\" plugin/pipeline.test.mjs",
+    "test:rust": "cargo test --locked --manifest-path engine/Cargo.toml",
+    "build:rust": "cargo build --release --locked --manifest-path engine/Cargo.toml",
+    "parity": "node tools/parity.mjs",
+    "fixtures": "node tools/make-fixtures.mjs",
+    "goldens": "node engine/tests/capture-goldens.mjs && node engine/tests/capture-unit-cases.mjs",
+    "third-party": "node tools/third-party.mjs",
+    "release": "node tools/build-release.mjs"
+  }
+}

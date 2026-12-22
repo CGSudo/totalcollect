@@ -1,0 +1,414 @@
+# TotalCollect
+
+> TotalCollect is a free, open-source panel for Premiere Pro on Windows, made by CG Sudo. It copies a Premiere project with its media, linked After Effects projects and their footage, installed fonts, LUTs and Motion Graphics templates into one folder, reconnects the copied projects to the copies and checks every link. Original media is never changed.
+
+- Needs: Windows, Premiere 25.6 or newer, the Creative Cloud app
+- Price: free. Licence: Apache-2.0
+- Mac: planned, not available
+- Not affiliated with or endorsed by Adobe
+
+---
+URL: https://cgsudo.github.io/totalcollect/
+
+# One folder. Nothing missing.
+
+TotalCollect for Premiere Pro copies a project with its footage, After Effects projects and fonts into one folder, and checks every link.
+
+Download for Windows (https://github.com/CGSudo/totalcollect/releases/latest) See how it works
+
+Free and open source. Mac version planned.
+
+[Image: The TotalCollect logo: a peach ring around an orange tile]
+
+Not affiliated with or endorsed by Adobe.
+
+## If the edit uses it, it comes along
+
+### Footage
+Every clip and still, copied once
+
+### After Effects
+Linked projects with their own footage, still editable
+
+### Fonts
+The whole installed family
+
+### Sound
+Music, voice and effects
+
+### Looks
+The LUTs behind your grade
+
+Motion Graphics templates, camera files and proxies come too, with a readme for the person who opens it.
+
+## Tick, package, send
+
+### Tick your sequences
+All of them packages the whole project. A few of them packages only the media they use.
+
+### Press Package
+TotalCollect copies the files and connects the copied projects to the copies.
+
+### Send the folder
+The big tick means every link was checked. If something is missing, the panel names the file and the reason.
+
+[Image: The TotalCollect panel in Premiere with three sequences ticked, a separate folder chosen, files organised by type and a glowing orange button labelled Package the whole project]
+
+## Sorted the way you work
+
+One example project, packaged four ways.
+
+By type
+Like my bins
+Like my drive
+One folder
+
+- Video7 files
+
+- Images3 files
+
+- Music2 files
+
+- After Effects2 projects
+
+- LUTs1 file
+
+- Roastery3 files
+
+- Cafe3 files
+
+- Graphics6 files
+
+- Sound2 files
+
+- LUTs1 file
+
+- Day 13 files
+
+- Day 23 files
+
+- Northwind Coffee4 files
+
+- Downloads2 files
+
+- Music2 files
+
+- LUTs1 file
+
+- Northwind Coffee14 files
+
+- Titles (Footage)1 file
+
+- Map animation (Footage)1 file
+
+- LUTs1 file
+
+## Your originals are only read
+
+TotalCollect works on copies. When it has finished, it opens the copied projects and follows every link to a file inside the package.
+
+## For people on an older Premiere
+
+Add a second copy for 2024, 2025 or 2026. TotalCollect lists the newer Premiere effects that may be missing there.
+
+Treat it as a best effort. I have not tested these copies in the real 2024 to 2026 apps, so open one before you rely on it. What each method loses
+
+## What it cannot do
+
+### Save After Effects for you
+It takes the last saved version, so save those projects first.
+
+### Copy Adobe Fonts
+The licence does not allow it. The readme lists them to activate.
+
+### Bring third-party effects
+The other computer needs the same plugins installed.
+
+### Read .aepx projects
+Save them as .aep, or their footage stays behind.
+
+### Follow paths typed into expressions
+You get a warning when an After Effects expression may read a file.
+
+## Free for everyone
+
+Download for Windows (https://github.com/CGSudo/totalcollect/releases/latest) View the source (https://github.com/CGSudo/totalcollect)
+
+Open source under Apache-2.0. If you change it and share it, keep the credit to CG Sudo.
+
+### Install it once
+
+- Save your work and close Premiere, After Effects and Media Encoder
+
+- Run the installer from the download
+
+- In Premiere, open Window > UXP Plugins > TotalCollect
+
+Needs Windows, Premiere 25.6 or newer and the Creative Cloud app. A Mac version is planned.
+
+## Questions
+
+### Is TotalCollect free?
+Yes. It is free to use, at work too, and the source code is open under the Apache-2.0 licence.
+
+### Does it collect After Effects projects linked with Dynamic Link?
+Yes. It copies each linked After Effects project and the footage inside it, then points the copied Premiere project at the copied After Effects projects. The compositions stay editable. Save your After Effects projects first, because TotalCollect packages the last saved version.
+
+### How is it different from Project Manager in Premiere?
+Project Manager copies or transcodes the media in your sequences. It does not gather the footage inside linked After Effects projects, though it can flatten those compositions into video clips. TotalCollect keeps them editable, adds the fonts and LUTs, and checks every link in the copy. Project Manager can trim and transcode clips, and TotalCollect does not.
+
+### Does it change my original files?
+No. It never changes, moves or deletes your media or After Effects projects. It saves the Premiere project you have open, then works only on copies.
+
+### Does it copy fonts?
+It copies installed fonts, with every weight and style of each family you use. Fonts that come only from Adobe Fonts are listed in the readme instead, because Adobe's licence does not allow copying them.
+
+### Does the other person need TotalCollect?
+No. They open the Premiere project in the folder like any other project. They need the same Premiere and After Effects version or newer, and any third-party effects you used.
+
+### Can I package only some sequences?
+Yes. Tick the ones you want. Nested sequences come along when a ticked sequence uses them.
+
+### Does it upload anything?
+No. The panel does not ask Premiere for network access. Your files go from your drive to the folder you choose.
+
+### Does it work on a Mac?
+Not yet. TotalCollect runs on Windows today, and a Mac version is planned.
+
+### Can I package many projects at once?
+Yes, from the command line. TotalCollect.exe does the same job without opening Premiere, so you can run it overnight.
+
+## Guides
+How to do the job by hand, with or without TotalCollect.
+
+- Collect a Premiere project with its After Effects filesWhat Project Manager leaves behind, and how to gather both by hand
+
+- Send a Premiere project to someone elseA checklist of what has to travel, and a test before you send
+
+- Fix missing media in PremiereRelink offline clips and compositions, and stop it happening again
+
+- Open a newer Premiere project in an older versionWhat Adobe offers, what else exists and what each one loses
+
+## I'm CG Sudo
+
+I built TotalCollect so that handing over a project is one step. If it misses a file or gets something wrong, tell me what happened.
+
+LinkedIn (https://www.linkedin.com/in/cgsudo) cgsudo@proton.me GitHub (https://github.com/CGSudo)
+
+---
+URL: https://cgsudo.github.io/totalcollect/guides/premiere-project-with-after-effects/
+
+# How to collect a Premiere project with its After Effects files
+
+Project Manager in Premiere copies the media in your sequences. It does not gather the footage inside linked After Effects projects. Collect each After Effects project separately with File > Dependencies > Collect Files, then relink the copied Premiere project to those copies.
+
+## By hand
+
+- Save both projects. Collecting works from saved files, so save in Premiere and in After Effects.
+
+- Collect the Premiere media. In Premiere, choose File > Project Manager. Tick your sequences, choose Collect Files and Copy to New Location and pick an empty folder.
+
+- Keep the compositions editable. Leave the option that converts After Effects compositions to clips off, unless the other person only needs flat video.
+
+- Collect each After Effects project. Open the project in After Effects and choose File > Dependencies > Collect Files. Set Collect Source Files to All and save into the same folder.
+
+- Relink the compositions. Open the copied Premiere project. In the Project panel, right-click each composition, choose Link Media and select the collected .aep. If the command is unavailable, make the composition offline first.
+
+- Add the fonts. Copy the font files used in both projects into the folder.
+
+- Test the copy. Rename the original project and media folders for a moment, then open the copy. Anything still pointing at the originals shows as offline. Change the names back afterwards.
+
+## Why Project Manager leaves files behind
+
+To Premiere, a linked composition is one item: an .aep file and the name of a composition. The footage, images and nested projects belong to After Effects. An editor reported the gap to Adobe in November 2026, and Adobe logged it as a feature request.
+
+Project Manager can convert the compositions to video clips. That is useful for an archive that must play without After Effects, but nobody can change the text or the timing afterwards.
+
+## In one step
+
+TotalCollect is a free panel for Premiere. It copies the Premiere project, every linked After Effects project and the footage inside them, then points the copied projects at the copied files. The compositions stay live.
+
+It checks each link and lists anything it could not find. Two things still need you: save your After Effects projects first, and save any .aepx project as .aep.
+
+Get TotalCollect for Windows
+
+## Sources
+
+- Adobe: Copy, transcode, or archive a project (https://helpx.adobe.com/premiere/desktop/organize-media/transfer-files/copy-transcode-or-archive-project.html)
+
+- Adobe: Relink a dynamically linked composition (https://helpx.adobe.com/premiere/desktop/use-premiere-with-other-apps/working-with-other-adobe-applications/relink-a-dynamically-linked-composition.html)
+
+- Adobe Community: Project Manager ignores AE assets (https://community.adobe.com/feature-requests-730/premiere-project-manager-ignores-ae-assets-1658452)
+
+Written by CG Sudo, who makes TotalCollect. Checked on 22 December 2026.
+
+---
+URL: https://cgsudo.github.io/totalcollect/guides/send-premiere-project/
+
+# How to send a Premiere project to someone else
+
+Do not send the .prproj on its own. It holds your edit and the location of each file, but no footage. Put the project, its media, linked After Effects projects and fonts in one folder, test that folder, then send all of it.
+
+## What has to travel
+
+- Item | What happens without it
+
+- Footage, stills, sound | Clips show as offline
+
+- After Effects projects and their footage | Compositions go offline or open with missing footage
+
+- Fonts | Titles change to another typeface and may break onto new lines
+
+- LUTs | The grade can look different
+
+- Third-party effects | The effect does not render. Plugins must be installed, not copied
+
+## Step by step
+
+- Ask which version they use. They need the same Premiere version as you, or a newer one. The same goes for After Effects.
+
+- Collect the media. Choose File > Project Manager, tick the sequences, choose Collect Files and Copy to New Location and pick an empty folder.
+
+- Add what it leaves out. Collect linked After Effects projects from After Effects itself, and copy the fonts and LUTs you used.
+
+- Write a short note. List Adobe Fonts to activate, third-party effects to install and the file to open first.
+
+- Test the folder. Rename your original media folder for a moment and open the copy. If a clip goes offline, it was not in the package. Change the name back afterwards.
+
+- Send the whole folder. Zip it or put it on a drive. Keep the folders inside as they are, because the project finds files by their location.
+
+## When a video file is enough
+
+If they only need to watch or publish the film, export it. If they need to change the edit, they need the project folder.
+
+## In one step
+
+TotalCollect packs the project, media, After Effects projects, installed fonts and LUTs into one folder and checks every link. It writes the note for the other person too. They do not need TotalCollect to open it.
+
+Get TotalCollect for Windows
+
+## Sources
+
+- Adobe: Copy, transcode, or archive a project (https://helpx.adobe.com/premiere/desktop/organize-media/transfer-files/copy-transcode-or-archive-project.html)
+
+- Adobe: Relink offline clips (https://helpx.adobe.com/premiere/desktop/organize-media/ingest-proxy-workflow/relink-offline-clips.html)
+
+Written by CG Sudo, who makes TotalCollect. Checked on 22 December 2026.
+
+---
+URL: https://cgsudo.github.io/totalcollect/guides/fix-missing-media/
+
+# How to fix missing media in Premiere
+
+“Media offline” means Premiere cannot find the file at the location it remembers. Your edit is safe. Select the offline clips in the Project panel, right-click, choose Link Media and show Premiere one file. It can reconnect other missing clips for you.
+
+## Relink the clips
+
+- Check the drive first. If the media is on an external or network drive, connect it and reopen the project. On Windows, the drive must have the same letter as before.
+
+- Open Link Media. Select the offline clips in the Project panel, right-click and choose Link Media.
+
+- Turn on Relink others automatically. Premiere then reconnects the other offline clips that match the properties you ticked.
+
+- Find one file. Choose Locate, go to the folder and pick the matching file.
+
+- Loosen the match if nothing is found. If files were renamed or converted, untick File Name or File Extension and try again. Check the result, because a loose match can pick the wrong file.
+
+## If the offline item is an After Effects composition
+
+Right-click the composition in the Project panel, choose Link Media and select the .aep file. Premiere reconnects to the composition with the same name.
+
+If the composition opens but its own footage is missing, fix that in After Effects. Choose File > Dependencies > Find Missing Footage, then replace the item with the file.
+
+## If the file is nowhere to be found
+
+- Hover over the clip in the Project panel to see its last known location. The folder name often says whose computer or which drive it was.
+
+- Look in Downloads and on the desktop. Late additions tend to stay there.
+
+- Ask the person who sent the project to package it again. If a file was never copied, no setting can bring it back.
+
+## Stop it happening again
+
+Keep one folder per project and move files into it before you import them. When you hand the project over, collect it instead of copying folders from memory.
+
+TotalCollect does that last step. It finds every file the project uses, on any drive, copies it into one folder and checks each link. If a file is already missing, it tells you which one, so you find out before the other person does.
+
+Get TotalCollect for Windows
+
+## Sources
+
+- Adobe: Relink offline clips (https://helpx.adobe.com/premiere/desktop/organize-media/ingest-proxy-workflow/relink-offline-clips.html)
+
+- Adobe: Relink a dynamically linked composition (https://helpx.adobe.com/premiere/desktop/use-premiere-with-other-apps/working-with-other-adobe-applications/relink-a-dynamically-linked-composition.html)
+
+Written by CG Sudo, who makes TotalCollect. Checked on 22 December 2026.
+
+---
+URL: https://cgsudo.github.io/totalcollect/guides/open-newer-premiere-project-in-older-version/
+
+# How to open a newer Premiere project in an older version
+
+Premiere has no “save as older version” command, and an older major version will not open a newer project. Updating the older computer is the only way to keep everything. If that is not possible, Adobe suggests exporting XML. You can also lower the version number in a copy of the project, which is unofficial.
+
+## Which way to choose
+
+- Way | Keeps | Loses
+
+- Update the older computer | Everything | Nothing, but other work on that computer may depend on the old version
+
+- Export XML | Cuts, clip positions and basic settings | Most effects, and some audio levels. Merged clips become nested sequences
+
+- Lower the version number | Often most of the project | Anything the older version does not know. No support from Adobe
+
+## Move a sequence with XML
+
+- Open the project in the newer version. Select the sequence you want to move.
+
+- Export XML. Choose File > Export > Final Cut Pro XML and save the file beside the media.
+
+- Read the translation report. Premiere writes a log of what did not convert. Keep it for the next step.
+
+- Import it in the older version. Create a new project, choose File > Import and pick the XML.
+
+- Compare with a reference video. Export a small video from the newer version and check effects, titles, speed changes and audio levels against it.
+
+## What lowering the version number does
+
+A .prproj is compressed XML with a project format number inside. An older Premiere looks at that number and refuses the file. If you lower it in a copy, the older version tries to read the project, and skips or misreads what it does not know.
+
+- Premiere | Project format
+
+- 24.x (2024) | 42
+
+- 25.x (2025) | 43
+
+- 26.x (2026) | 45
+
+- 27.x (2027) | 46
+
+I read 43, 45 and 46 from saved projects. 42 comes from the Adobe community. Some users could not open projects saved in 25.6.0 in other 25.x versions, so treat 25.6 as an exception.
+
+## What TotalCollect adds
+
+TotalCollect can put a copy for 2024, 2025 or 2026 beside the normal project. It lowers the version of the linked After Effects projects too and connects the older copies to each other. It also lists effects added in Premiere 26.0, 26.2, 26.3 and 27.0 that your project uses.
+
+[Image: The Older versions option set to 2026, warning that Zoom Blur was added in 27.0 and may be missing]
+
+The limits are real. I have not tested these copies in the 2024, 2025 and 2026 apps. TotalCollect does not check effects added in 25.x, third-party effects or After Effects effects. Open the copy in the older version before you promise it to anyone.
+
+## After Effects has an official way
+
+In After Effects, choose File > Save As > Save a Copy As and pick the older version it offers. For After Effects projects on their own, use that.
+
+Get TotalCollect for Windows
+
+## Sources
+
+- Adobe: Backward compatibility of projects (https://helpx.adobe.com/premiere/desktop/organize-media/create-projects/backward-compatibility-of-projects.html)
+
+- Adobe: Export a project as a Final Cut Pro XML file (https://helpx.adobe.com/premiere/desktop/render-and-export/export-files/export-a-project-as-a-final-cut-pro-xml-file.html)
+
+- Adobe Community: projects saved in 25.6.0 (https://community.adobe.com/bug-reports-728/premiere-projects-saved-in-v25-6-0-cannot-be-opened-in-other-v25-x-versions-1332291)
+
+Written by CG Sudo, who makes TotalCollect. Checked on 22 December 2026.

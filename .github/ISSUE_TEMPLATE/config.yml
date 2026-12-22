@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: User guide
+    url: https://github.com/CGSudo/totalcollect/blob/main/docs/user-guide.md
+    about: What every button does
+  - name: Security problem
+    url: https://github.com/CGSudo/totalcollect/blob/main/SECURITY.md
+    about: Please report these by email, not here

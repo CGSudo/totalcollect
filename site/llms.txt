@@ -1,0 +1,26 @@
+# TotalCollect
+
+> TotalCollect is a free, open-source panel for Premiere Pro on Windows, made by CG Sudo. It copies a Premiere project with its media, linked After Effects projects and their footage, installed fonts, LUTs and Motion Graphics templates into one folder, reconnects the copied projects to the copies and checks every link. Original media is never changed.
+
+- Needs: Windows, Premiere 25.6 or newer, the Creative Cloud app
+- Price: free. Licence: Apache-2.0
+- Mac: planned, not available
+- Not affiliated with or endorsed by Adobe
+
+## Pages
+
+- [TotalCollect](https://cgsudo.github.io/totalcollect/): What it does, limits, download and questions
+- [Collect a Premiere project with its After Effects files](https://cgsudo.github.io/totalcollect/guides/premiere-project-with-after-effects/): What Project Manager leaves behind, and how to gather both by hand
+- [Send a Premiere project to someone else](https://cgsudo.github.io/totalcollect/guides/send-premiere-project/): A checklist of what has to travel, and a test before you send
+- [Fix missing media in Premiere](https://cgsudo.github.io/totalcollect/guides/fix-missing-media/): Relink offline clips and compositions, and stop it happening again
+- [Open a newer Premiere project in an older version](https://cgsudo.github.io/totalcollect/guides/open-newer-premiere-project-in-older-version/): What Adobe offers, what else exists and what each one loses
+
+## Download and source
+
+- [Latest release](https://github.com/CGSudo/totalcollect/releases/latest): Windows installer
+- [Source code](https://github.com/CGSudo/totalcollect): Panel, shared engine and command line tool
+
+## Optional
+
+- [Full text](https://cgsudo.github.io/totalcollect/llms-full.txt): All pages in one file
+- [CG Sudo on LinkedIn](https://www.linkedin.com/in/cgsudo): The maker

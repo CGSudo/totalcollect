@@ -1,0 +1,63 @@
+name: Something went wrong
+description: A file is missing, a link is broken, or the panel or installer failed
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting this. **Do not attach client projects or footage.** Logs and reports contain file names and folder paths, so check them before you paste anything.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can I make it happen again?
+      placeholder: |
+        1. Open a project with…
+        2. Tick…
+        3. Press Package…
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: TotalCollect version
+      placeholder: 0.6.0
+    validations:
+      required: true
+  - type: input
+    id: premiere
+    attributes:
+      label: Premiere Pro version
+      description: Help > About Premiere Pro
+      placeholder: 26.5
+    validations:
+      required: true
+  - type: dropdown
+    id: part
+    attributes:
+      label: Where did it happen?
+      options:
+        - Panel in Premiere
+        - Installer
+        - TotalCollect.exe (command line)
+        - Opening the finished package
+        - Website or docs
+    validations:
+      required: true
+  - type: textarea
+    id: report
+    attributes:
+      label: Message or report text
+      description: The red message, or the lines from the report that show the problem. Replace private names first.
+  - type: checkboxes
+    id: private
+    attributes:
+      label: Before you send
+      options:
+        - label: I removed client names, private paths and other people's files
+          required: true

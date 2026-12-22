@@ -1,0 +1,39 @@
+﻿# Decisions
+
+- 2026-12-16 — Default to a fresh sibling package folder; it protects originals and avoids overwrite risk.
+- 2026-12-16 — Save the open project before packaging, but keep analysis read-only; one-click packaging needs current disk state.
+- 2026-12-16 — Re-parse every output and require all links inside the package to exist; only verified output may be `complete`.
+- 2026-12-16 — Retry matching unfinished checkpoints automatically; this removes a separate Resume step.
+- 2026-12-16 — Block unsupported project states and warn on risky paths, placeholders, `.aepx`, expressions, and aliases before copying.
+- 2026-12-16 — Keep local font copying enabled and list Adobe Fonts for activation; the owner requested font handoff support.
+- 2026-12-16 — Write a package handoff README with contents, font notes, included AE projects, and open instructions.
+- 2026-12-16 — Defer batch queue, transcode, missing-media rescue, effects report, and Mac alias rewrite to P2; lossless trim and Marketplace to P3.
+- 2026-12-21 — Keep the Premiere panel in JavaScript and port the CLI/engine to Rust; this preserves the existing panel while pursuing a native CLI.
+- 2026-12-21 — Treat the JS engine and tests as the behavior reference for the Rust port; parity guards against output drift.
+- 2026-12-21 — Rust copy and hash read through 4 MB buffers; std `io::copy` File->File on Windows moves 8 KB at a time and was slower than Node.
+- 2026-12-21 — Parity compares `.prproj` after gunzip; Node CLI (zlib) and Rust/panel (stored-block gzip) differ in compressed bytes only.
+- 2026-12-22 — `engine/tests/plans.rs` goldens store the captured inventory with the plans, so the test no longer reads live drives.
+- 2026-12-22 — Links an option leaves behind on purpose (proxy mode, used only, outside only) are listed, not failed. `leftOutLinks` plans again with the filters off and keeps the difference; any other outside link still fails.
+- 2026-12-22 — A file edited inside a package is never overwritten. The journal keeps `destMtimeMs` and `relinkedMtimeMs`; a difference over 2 seconds is refused.
+- 2026-12-22 — CLI staging files end in `.totalcollect-partial`. Plain `.partial` belongs to browsers and ingest tools.
+- 2026-12-22 — Read-only originals give read-only copies; both writers unlink the copy before replacing it.
+- 2026-12-22 — A requested older-Premiere copy that cannot be made fails the run. Missing sequence frames only warn, because the source has the same gap.
+- 2026-12-22 — A package moved to another folder rendered the same frame in three AE comps. Premiere reopening after a move is not tested.
+- 2026-12-22 — Choosing sequences filters media without needing "used only". All main sequences ticked means the whole project. Chosen ones go to Main Sequences, others to Other Sequences.
+- 2026-12-22 — By type adds a format level (Video/MOV, Images/PNG) to folders and bins; JPEG, TIFF and AIFF use JPG, TIF and AIF.
+- 2026-12-22 — Older copies: match names added after the target come from `newerEffects` in `src/core/downgrade.js`. 25.x additions and AE effects are not listed; the panel and guide say so.
+- 2026-12-22 — Older AE copies change only the version stamp in `head` plus links to other older copies. Files stamped 25 and 26 rendered identically in AE 2027; opening in real AE 2025/2026 is untested (not installed here).
+- 2026-12-22 — Panel controls are styled divs. UXP draws native buttons and checkboxes itself (uneven corners, grey look), has no CSS transitions, and `title` tooltips are unreliable, so explanations open inline and motion is run from JS.
+- 2026-12-22 — Fonts are collected as whole installed families. Adobe Fonts cache files are never copied (licence); an installed copy of the family is packaged instead, otherwise the font is listed for activation.
+- 2026-12-22 — A Rust Setup replaces the older install script. It also refuses to run while Media Encoder is open, because Adobe apps hold the panel's files.
+- 2026-12-22 — Setup ships an engine built with a static C runtime. The normal release build needs `VCRUNTIME140.dll`, which a clean Windows may lack, so do not publish that one by itself.
+- 2026-12-22 — Apache-2.0 with a NOTICE file: anyone can use and change TotalCollect, and shared copies keep the credit and say what changed. A custom "must credit" licence would not count as open source.
+- 2026-12-22 — Public tests use invented projects from a script. Expected results are captured from the JavaScript engine, so no real project is needed to check the Rust one.
+- 2026-12-22 — In the panel, a chosen folder is where the package folder is made, not the package itself. The panel passes `into`, and the pipeline makes `<project>` in it. The command line tools still use the exact folder you name.
+- 2026-12-22 — The panel and Setup wear the logo's material: glowing honey for what is on or next, wax for icons, warm grey for the rest. Text on honey is dark brown, because white on orange is hard to read.
+- 2026-12-22 — A remixed music clip is a `RemixClip` around an `AudioClip`, and plays a hidden sequence that is not in the Project panel. The parser follows it, so its music is packaged with the timeline. The panel lists only sequences that are in the Project panel.
+- 2026-12-22 — Setup starts Creative Cloud before it changes anything. With Creative Cloud closed, Adobe's installer waits five minutes and fails with code -642.
+- 2026-12-22 — Panel colour: cream marks what is chosen, orange is only for the button that starts the work and for progress. With orange on every switch, card and icon, nothing stood out.
+- 2026-12-22 — The panel asks where to copy at every start and forgets the place when a package is complete. A remembered folder could send one client's project into another's.
+- 2026-12-22 — A font brings along families that differ only in a weight or width word (Helvetica Light with Helvetica), because many fonts register each weight as its own family.
+- 2026-12-22 — `launchProcess.extensions` needs an empty string, or `shell.openPath` refuses to open folders.

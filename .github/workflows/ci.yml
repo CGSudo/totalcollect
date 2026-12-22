@@ -1,0 +1,39 @@
+name: Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: npm run setup
+      - name: Build the panel
+        run: npm run build
+      # The exe comes first, so the JavaScript scenario tests run on both engines.
+      - name: Build TotalCollect.exe
+        run: npm run build:rust
+      - name: JavaScript tests
+        run: npm test
+      - name: Rust tests
+        run: npm run test:rust
+      - name: Both engines make identical packages
+        run: npm run parity
+      - name: Installer tests
+        if: hashFiles('setup/Cargo.toml') != ''
+        run: cargo test --manifest-path setup/Cargo.toml --locked
+        shell: bash
