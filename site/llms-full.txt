@@ -412,3 +412,91 @@ Get TotalCollect for Windows
 - Adobe Community: projects saved in 25.6.0 (https://community.adobe.com/bug-reports-728/premiere-projects-saved-in-v25-6-0-cannot-be-opened-in-other-v25-x-versions-1332291)
 
 Written by CG Sudo, who makes TotalCollect. Checked on 22 December 2026.
+
+---
+
+# Premiere Pro Project Manager not working or stuck
+
+Save a copy of the project first. Then delete render files, untick preview files, run one sequence at a time and write to an empty folder on a local drive. If it still stops, look for Dynamic Link compositions and camera RAW clips, which editors report as causes.
+
+## Try these in order
+
+- Work on a copy. Use File > Save As, so your working project stays as it was.
+
+- Delete render files. Choose Sequence > Delete Render Files, then run Project Manager again.
+
+- Collect less. Untick preview files and audio conform files. Tick one sequence. If it works, add the others one at a time to find the one that fails.
+
+- Change the destination. Pick a new, empty folder with a short path on a local drive with enough free space.
+
+- Check linked compositions. Editors report it freezing on "Analyzing project" when sequences hold many Dynamic Link compositions. In the copy, render and replace them, or remove them and collect the After Effects project from After Effects.
+
+- Check camera plug-ins. Some editors report it failing with third-party RAW importers. Leave those sequences out and copy their footage by hand.
+
+## It ran, but files are missing
+
+Project Manager does not collect the After Effects compositions linked into your timeline, or the footage inside them. Fonts stay behind too. See how to collect a Premiere project with its After Effects files.
+
+## Another way
+
+TotalCollect does its own copying and does not run Project Manager. It gathers the media, linked After Effects projects and installed fonts, then checks every link. It cannot repair a damaged project, and it copies whole files without trimming them.
+
+Get TotalCollect for Windows
+
+## Sources
+
+- Adobe: Copy, transcode, or archive a project (https://helpx.adobe.com/premiere/desktop/organize-media/transfer-files/copy-transcode-or-archive-project.html)
+
+- Adobe Community: Project Manager not working (https://community.adobe.com/questions-729/premiere-pro-project-manager-not-working-1371825)
+
+- Adobe Community: unable to collect files (https://community.adobe.com/questions-729/unable-to-collect-files-with-project-manager-1561571)
+
+Written by CG Sudo, who makes TotalCollect. Checked on 23 December 2026.
+
+URL: https://cgsudo.github.io/totalcollect/guides/premiere-project-manager-not-working/
+
+---
+
+# How to move or archive a Premiere Pro project
+
+Do not copy only the .prproj file. It points to your media and does not contain it. Collect the project and everything it uses into one folder, test that folder, then copy the whole folder to the new computer or the archive drive.
+
+## Moving to another computer
+
+- Save everything. Save the Premiere project and every linked After Effects project.
+
+- Collect into one folder. Use File > Project Manager with Collect Files and Copy to New Location, then add After Effects files, fonts and LUTs yourself. TotalCollect does these in one pass.
+
+- Copy the whole folder. Keep the folders inside as they are.
+
+- Set up the new computer. Install the same Premiere version or a newer one, the fonts and any third-party effects.
+
+- Open and check. Open the copied project, not the old one. Relink anything marked offline.
+
+## Archiving a finished project
+
+Keep | Why | 
+
+The collected project folder | It opens without your old drives | 
+
+A final exported video | You can watch it even if a plug-in stops working | 
+
+A note with versions, fonts and plug-ins | Someone can rebuild the setup years later | 
+
+Before you delete the originals, open the archived copy with the original drive unplugged.
+
+## In one step
+
+TotalCollect packs the project, media, After Effects projects, installed fonts and LUTs into one folder, checks every link and writes a note for later. Your originals are never changed.
+
+Get TotalCollect for Windows
+
+## Sources
+
+- Adobe: Copy, transcode, or archive a project (https://helpx.adobe.com/premiere/desktop/organize-media/transfer-files/copy-transcode-or-archive-project.html)
+
+- Adobe: Relink offline clips (https://helpx.adobe.com/premiere/desktop/organize-media/ingest-proxy-workflow/relink-offline-clips.html)
+
+Written by CG Sudo, who makes TotalCollect. Checked on 23 December 2026.
+
+URL: https://cgsudo.github.io/totalcollect/guides/move-premiere-project-to-another-computer/
