@@ -16,6 +16,7 @@
 - [Open a newer Premiere project in an older version](https://cgsudo.github.io/totalcollect/guides/open-newer-premiere-project-in-older-version/): What Adobe offers, what else exists and what each one loses
 - [Premiere Pro Project Manager not working or stuck](https://cgsudo.github.io/totalcollect/guides/premiere-project-manager-not-working/): What to try when it freezes, errors or leaves files behind
 - [How to move or archive a Premiere Pro project](https://cgsudo.github.io/totalcollect/guides/move-premiere-project-to-another-computer/): Take it to another computer or store it without offline media
+- [TotalCollect user guide for Premiere Pro](https://cgsudo.github.io/totalcollect/guides/user-guide/): Install, options and troubleshooting
 
 ## Download and source
 

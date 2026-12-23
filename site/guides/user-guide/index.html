@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TotalCollect user guide for Premiere Pro</title>
+<meta name="description" content="How to install TotalCollect, package a Premiere Pro project with its After Effects files and fonts, what every option does and how to fix problems.">
+<link rel="canonical" href="https://cgsudo.github.io/totalcollect/guides/user-guide/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="TotalCollect">
+<meta property="og:title" content="TotalCollect user guide for Premiere Pro">
+<meta property="og:description" content="How to install TotalCollect, package a Premiere Pro project with its After Effects files and fonts, what every option does and how to fix problems.">
+<meta property="og:url" content="https://cgsudo.github.io/totalcollect/guides/user-guide/">
+<meta property="og:image" content="https://cgsudo.github.io/totalcollect/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The TotalCollect logo beside the words: One folder. Nothing missing.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#fbfaf9">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#100f0f">
+<link rel="icon" href="../../assets/favicon-48.png" sizes="48x48" type="image/png">
+<link rel="apple-touch-icon" href="../../assets/icon-192.png">
+<link rel="preload" href="../../assets/inter-tight.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/site.css">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "TechArticle",
+ "headline": "TotalCollect user guide for Premiere Pro",
+ "description": "How to install TotalCollect, package a Premiere Pro project with its After Effects files and fonts, what every option does and how to fix problems.",
+ "url": "https://cgsudo.github.io/totalcollect/guides/user-guide/",
+ "dateModified": "2026-12-23",
+ "inLanguage": "en",
+ "author": {
+  "@type": "Person",
+  "name": "CG Sudo"
+ }
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../"><img src="../../assets/favicon-48.png" width="28" height="28" alt="">TotalCollect</a>
+<nav aria-label="Main">
+<a href="../../#how">How it works</a>
+<a class="keep" href="../../#guides">Guides</a>
+<a href="../../#questions">Questions</a>
+</nav>
+<a class="button slim honey" href="../../#download">Download</a>
+</div></header>
+<main id="main">
+<article class="doc">
+<nav class="small" aria-label="Breadcrumb"><a href="../../">TotalCollect</a> / <a href="../../#guides">Guides</a></nav>
+<h1>TotalCollect user guide for Premiere Pro</h1>
+<p>TotalCollect copies a Premiere project and everything it uses into one folder: footage, After Effects projects and their footage, fonts, LUTs and templates. It then points the copied projects at the copied files. Your original files are never changed, moved or deleted.</p>
+<h2>Install (once per computer)</h2>
+<ol>
+<li>Save your work and double-click <code>TotalCollect-0.6.3-Setup.exe</code>.</li>
+<li>Press <strong>Install</strong>. If Premiere, After Effects or Media Encoder is open, Setup asks you to close it and then continues by itself.</li>
+<li>Open Premiere, then <strong>Window &gt; UXP Plugins &gt; TotalCollect</strong>.</li>
+</ol>
+<p>You need Windows, Premiere 25.6 or newer and the Creative Cloud app. Setup installs for your Windows account only and needs no administrator password. The same steps update an older version.</p>
+<p><strong>Windows says "Windows protected your PC".</strong> The Setup has no paid signature yet, so Windows does not know the publisher. If you downloaded it from the TotalCollect page, choose <strong>More info</strong>, then <strong>Run anyway</strong>.</p>
+<p><strong>To remove TotalCollect,</strong> open the same Setup and choose <strong>Remove TotalCollect</strong>. Your projects and packages stay.</p>
+<p>If Setup stops, it says why and what to do. <strong>Open the log</strong> shows the details to send for support.</p>
+<h2>Everyday use</h2>
+<ol>
+<li><strong>Save your After Effects projects.</strong> TotalCollect saves the Premiere project for you but cannot save After Effects. It packages the last saved version.</li>
+<li>Tick the sequences you want. All of them are ticked at first, which packages the whole project.</li>
+<li>Check where it goes and how it is organised. The small pictures show the folders you will get.</li>
+<li>Press <strong>Package</strong> and choose the folder to copy everything into. It asks every time and never reuses the last place.</li>
+<li>Wait for the big tick and <strong>Your package is ready</strong>, press <strong>Show folder</strong> and send that whole folder.</li>
+</ol>
+<p>The package goes in a new folder inside the one you choose, named <code>&lt;project&gt;</code>, then <code>&lt;project&gt; (2)</code>.</p>
+<h2>Reading the panel</h2>
+<ul>
+<li><strong>Cream</strong> is on or chosen. <strong>Grey</strong> is off, and you can click it. <strong>Orange</strong> is the button that starts the work.</li>
+<li><strong>Faded, with a reason underneath</strong> means the project or another choice decides it. Click it to read why.</li>
+<li><strong>Yellow</strong> is something to look at before you send. An <strong>orange tick</strong> on a pale disc means checked and safe to send. <strong>Red</strong> needs a fix.</li>
+<li><strong>i</strong> opens a short explanation of what the option does and what it is doing right now.</li>
+</ul>
+<h2>What happens after you press Package</h2>
+<div class="scroll" tabindex="0" role="region" aria-label="Step on screen and What it does"><table><thead><tr><th scope="col">Step on screen</th><th scope="col">What it does</th></tr></thead><tbody>
+<tr><th scope="row">Read your project</th><td>Saves the open project, lists every file used, checks free space</td></tr>
+<tr><th scope="row">Copy the files</th><td>Copies each file once, even if Premiere and After Effects both use it</td></tr>
+<tr><th scope="row">Connect everything to the copies</th><td>Points the copied Premiere and After Effects projects at the copied files, sorts the bins, makes the older copies</td></tr>
+<tr><th scope="row">Check every link</th><td>Opens the copied projects and checks each link leads to a file in the package</td></tr>
+</tbody></table></div>
+<p>If the package isn't complete, the panel lists each file and the reason. Fix it, then package again. Files that already copied are not copied twice.</p>
+<p>You can keep editing while it copies. If you save the project during the run, TotalCollect reads it again or asks you to package again.</p>
+<h2>Every button and option</h2>
+<p>Your choices are remembered.</p>
+<p><strong>Which sequences?</strong></p>
+<div class="scroll" tabindex="0" role="region" aria-label="What you tick and What is copied"><table><thead><tr><th scope="col">What you tick</th><th scope="col">What is copied</th></tr></thead><tbody>
+<tr><th scope="row">All main sequences</th><td>The whole project, including media no sequence uses</td></tr>
+<tr><th scope="row">Some of them</th><td>Only media those sequences use, including anything nested inside them</td></tr>
+</tbody></table></div>
+<p>The other sequences stay in the project, but their own media is not copied. Nested sequences are included when a chosen sequence uses them. Press <strong>Show</strong> to pick one by hand. A nested sequence you no longer use anywhere is listed there too, if it still has its default name. With 10 or more sequences the panel lists eight, the open one first. Press <strong>Show all</strong> for the rest. The list updates when you save the project.</p>
+<p><strong>Where should it go?</strong></p>
+<div class="scroll" tabindex="0" role="region" aria-label="Button and What it does"><table><thead><tr><th scope="col">Button</th><th scope="col">What it does</th></tr></thead><tbody>
+<tr><th scope="row">Separate folder</th><td>Makes a new folder to send or archive. TotalCollect asks where when you start, or press <strong>Choose…</strong> to pick it first. The package gets its own folder there, named after the project. <strong>Clear</strong> forgets the choice</td></tr>
+<tr><th scope="row">Next to my project</th><td>Copies outside files in beside your project and saves a second project named <code>&lt;project&gt; (TotalCollect)</code></td></tr>
+</tbody></table></div>
+<p><strong>How should it be organised?</strong></p>
+<div class="scroll" tabindex="0" role="region" aria-label="Option and What it does"><table><thead><tr><th scope="col">Option</th><th scope="col">What it does</th></tr></thead><tbody>
+<tr><th scope="row">By type</th><td>Folders and bins by kind, then by format: <code>Video/MOV</code>, <code>Video/MP4</code>, <code>Images/PNG</code>, <code>Images/PSD</code>, <code>Music/WAV</code>. Your old bins are removed in the copy</td></tr>
+<tr><th scope="row">Like my bins</th><td>Folders match your Project panel</td></tr>
+<tr><th scope="row">Like my drive</th><td>Keeps the folder layout the files have now</td></tr>
+<tr><th scope="row">One folder</th><td>Everything together</td></tr>
+</tbody></table></div>
+<p>With <strong>By type</strong>, the sequences you ticked go in a <strong>Main Sequences</strong> bin. The rest go in <strong>Other Sequences</strong> and <strong>Nested Sequences</strong>.</p>
+<p><strong>What goes with it?</strong></p>
+<div class="scroll" tabindex="0" role="region" aria-label="Option and What it does"><table><thead><tr><th scope="col">Option</th><th scope="col">What it does</th></tr></thead><tbody>
+<tr><th scope="row">After Effects projects</th><td>Copies and connects linked AE projects with their footage</td></tr>
+<tr><th scope="row">Fonts</th><td>Copies the whole installed family of every font you use, all weights and styles. If a font comes from Adobe Fonts and the same family is also installed on this computer, the installed one is copied. If it only comes from Adobe Fonts, the readme lists it and the other person must activate it, because Adobe's licence does not allow copying it</td></tr>
+<tr><th scope="row">LUTs and looks, Motion Graphics templates</th><td>Copies colour files and .mogrt files</td></tr>
+<tr><th scope="row">Camera and XMP files</th><td>Copies the small files that sit beside a clip</td></tr>
+<tr><th scope="row">Proxies</th><td>Both, only originals, or only proxies</td></tr>
+</tbody></table></div>
+<p><strong>Older versions</strong></p>
+<p><strong>Also save for an older version</strong> adds a second Premiere project for 2024, 2025 or 2026. Each linked After Effects project gets an older copy too, and the older Premiere project links to it. The normal projects are always there as well.</p>
+<p>The yellow box lists effects in your project that the older Premiere does not have, with how often you used them. It knows the effects added in 26.0, 26.2, 26.3 and 27.0. It does not check effects added in 25.x, third-party effects or After Effects effects.</p>
+<p>Adobe has no official way to save a Premiere project for an older version, so treat this copy as a best effort. Open it in the older version before you send it. For After Effects, the official way is <strong>File &gt; Save As &gt; Save a Copy As</strong>.</p>
+<p><strong>More options</strong> (smaller packages)</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Option and What it does"><table><thead><tr><th scope="col">Option</th><th scope="col">What it does</th></tr></thead><tbody>
+<tr><th scope="row">Only media used in sequences</th><td>Skips clips that are in no sequence</td></tr>
+<tr><th scope="row">Skip muted tracks, Skip disabled clips, Only the camera angles used</th><td>Skips what you don't see or hear</td></tr>
+<tr><th scope="row">Skip files already in the project folder</th><td>Copies only files stored elsewhere</td></tr>
+</tbody></table></div>
+<p>Anything a filter skips still points to its original place. The report lists it, and the package can still finish with the tick. On another computer those clips will be offline.</p>
+<p><strong>More options</strong> (the rest)</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Option and What it does"><table><thead><tr><th scope="col">Option</th><th scope="col">What it does</th></tr></thead><tbody>
+<tr><th scope="row">Preview renders</th><td>Off by default. Large, and Premiere can rebuild them</td></tr>
+<tr><th scope="row">Use Project panel names</th><td>Files take the names you gave the clips</td></tr>
+<tr><th scope="row">Double-check every copy</th><td>Compares every copy with its original. Slower; use it for final archives</td></tr>
+<tr><th scope="row">Open the package when done</th><td>Opens the copy when it passes</td></tr>
+<tr><th scope="row">Pause after copying</th><td>Stops after copying. Press <strong>Finish now</strong> to connect and check it</td></tr>
+<tr><th scope="row">Saved settings</th><td>Stores the current options under a name. Click the name to use them again</td></tr>
+</tbody></table></div>
+<p><strong>Other buttons</strong></p>
+<div class="scroll" tabindex="0" role="region" aria-label="Button and What it does"><table><thead><tr><th scope="col">Button</th><th scope="col">What it does</th></tr></thead><tbody>
+<tr><th scope="row">LinkedIn, Email</th><td>At the bottom of the settings. Contact CG Sudo, who made TotalCollect. Premiere may ask before it opens your browser or mail app</td></tr>
+<tr><th scope="row">Preview without copying</th><td>Shows the number of files and the size. Reads the last saved project</td></tr>
+<tr><th scope="row">Show folder, Report, Log</th><td>The package, the full list of what happened, and technical details to send for support</td></tr>
+</tbody></table></div>
+<h2>The person who receives it</h2>
+<ol>
+<li>Copy the whole folder to their computer. Don't take single files out of it.</li>
+<li>Install the fonts in the <code>Fonts</code> folder and activate any Adobe Fonts listed in the readme.</li>
+<li>Open the <code>.prproj</code> in the package. If Premiere asks for a file, point it at the package once.</li>
+</ol>
+<p>They need the same Premiere and After Effects version or newer (or the older copies, if you made them), and any third-party effects you used.</p>
+<h2>If something goes wrong</h2>
+<div class="scroll" tabindex="0" role="region" aria-label="What you see and What to do"><table><thead><tr><th scope="col">What you see</th><th scope="col">What to do</th></tr></thead><tbody>
+<tr><th scope="row">Red banner about old versions</th><td>Close Premiere and run TotalCollect Setup again</td></tr>
+<tr><th scope="row">Source missing</th><td>The original is gone or its drive is off. Reconnect it, or relink it in Premiere, then package again</td></tr>
+<tr><th scope="row">Another program is using a file</th><td>Finish the export or copy, then package again</td></tr>
+<tr><th scope="row">Not enough space</th><td>Free some space or choose another folder. A retry only needs room for what is left</td></tr>
+<tr><th scope="row">Computer or Premiere closed midway</th><td>Open the project and package with the same options. It continues</td></tr>
+<tr><th scope="row">"Edited inside the package"</th><td>Someone changed a file in the package. It was left alone. Package into a new folder</td></tr>
+</tbody></table></div>
+<h2>Check these yourself</h2>
+<p>TotalCollect cannot confirm them:</p>
+<ul>
+<li>third-party effects and plugins on the other computer</li>
+<li>file paths typed inside AE expressions or scripts (it warns when it finds them)</li>
+<li><code>.aepx</code> projects: save them as <code>.aep</code> first, because their footage is not collected</li>
+<li>LUTs stored inside a preset or keyframe rather than as a normal file link</li>
+</ul>
+<h2>Without Premiere</h2>
+<p><code>TotalCollect.exe</code> does the same job from a command prompt, for many projects or overnight. Setup puts it in <code>%LOCALAPPDATA%\Programs\TotalCollect</code>:</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Command"><pre><code>%LOCALAPPDATA%\Programs\TotalCollect\TotalCollect.exe "E:\Work\Film.prproj" "F:\Packages\Film" --structure type</code></pre></div>
+<p>Save the project in Premiere first. The exe reads the file on disk.</p>
+<p class="small soft">Checked on 23 December 2026.</p>
+<h2>More guides</h2>
+<ul class="lines">
+<li><a href="../../guides/premiere-project-with-after-effects/">Collect a Premiere project with its After Effects files</a><p>What Project Manager leaves behind, and how to gather both by hand</p></li>
+<li><a href="../../guides/fix-missing-media/">Fix missing media in Premiere</a><p>Relink offline clips and compositions, and stop it happening again</p></li>
+<li><a href="../../guides/open-newer-premiere-project-in-older-version/">Open a newer Premiere project in an older version</a><p>What Adobe offers, what else exists and what each one loses</p></li>
+</ul>
+</article>
+</main>
+<footer><div class="wrap small">
+<div class="actions">
+<a href="../../#how">How it works</a>
+<a href="../../#guides">Guides</a>
+<a href="../../#questions">Questions</a>
+<a href="https://www.linkedin.com/in/cgsudo">LinkedIn</a>
+<a href="mailto:cgsudo@proton.me">cgsudo@proton.me</a>
+</div>
+<p>TotalCollect for Premiere Pro, by CG Sudo. © 2026 CG Sudo. Not affiliated with or endorsed by Adobe. Adobe, Premiere Pro and After Effects are trademarks of Adobe.</p>
+</div></footer>
+</body>
+</html>
