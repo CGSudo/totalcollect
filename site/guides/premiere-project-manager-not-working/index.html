@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Premiere Pro Project Manager not working or stuck</title>
+<meta name="description" content="Project Manager stuck on &quot;Analyzing project&quot;, showing an error or leaving files behind? Things to try in order, and how to collect the files another way.">
+<link rel="canonical" href="https://cgsudo.github.io/totalcollect/guides/premiere-project-manager-not-working/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="TotalCollect">
+<meta property="og:title" content="Premiere Pro Project Manager not working or stuck">
+<meta property="og:description" content="Project Manager stuck on &quot;Analyzing project&quot;, showing an error or leaving files behind? Things to try in order, and how to collect the files another way.">
+<meta property="og:url" content="https://cgsudo.github.io/totalcollect/guides/premiere-project-manager-not-working/">
+<meta property="og:image" content="https://cgsudo.github.io/totalcollect/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The TotalCollect logo beside the words: One folder. Nothing missing.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#fbfaf9">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#100f0f">
+<link rel="icon" href="../../assets/favicon-48.png" sizes="48x48" type="image/png">
+<link rel="apple-touch-icon" href="../../assets/icon-192.png">
+<link rel="preload" href="../../assets/inter-tight.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/site.css">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Article",
+   "@id": "https://cgsudo.github.io/totalcollect/guides/premiere-project-manager-not-working/#article",
+   "headline": "Premiere Pro Project Manager not working or stuck",
+   "description": "Project Manager stuck on \"Analyzing project\", showing an error or leaving files behind? Things to try in order, and how to collect the files another way.",
+   "url": "https://cgsudo.github.io/totalcollect/guides/premiere-project-manager-not-working/",
+   "mainEntityOfPage": "https://cgsudo.github.io/totalcollect/guides/premiere-project-manager-not-working/",
+   "datePublished": "2026-12-23",
+   "dateModified": "2026-12-23",
+   "inLanguage": "en",
+   "image": "https://cgsudo.github.io/totalcollect/assets/og.png",
+   "author": {
+    "@type": "Person",
+    "@id": "https://cgsudo.github.io/totalcollect/#maker",
+    "name": "CG Sudo",
+    "url": "https://github.com/CGSudo"
+   }
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "TotalCollect",
+     "item": "https://cgsudo.github.io/totalcollect/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Project Manager stuck or not working",
+     "item": "https://cgsudo.github.io/totalcollect/guides/premiere-project-manager-not-working/"
+    }
+   ]
+  }
+ ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../"><img src="../../assets/favicon-48.png" width="28" height="28" alt="">TotalCollect</a>
+<nav aria-label="Main">
+<a href="../../#how">How it works</a>
+<a class="keep" href="../../#guides">Guides</a>
+<a href="../../#questions">Questions</a>
+</nav>
+<a class="button slim honey" href="../../#download">Download</a>
+</div></header>
+<main id="main">
+<article class="doc">
+<nav class="small" aria-label="Breadcrumb"><a href="../../">TotalCollect</a> / <a href="../../#guides">Guides</a></nav>
+<h1>Premiere Pro Project Manager not working or stuck</h1>
+<p class="answer milk">Save a copy of the project first. Then delete render files, untick preview files, run one sequence at a time and write to an empty folder on a local drive. If it still stops, look for Dynamic Link compositions and camera RAW clips, which editors report as causes.</p>
+<h2>Try these in order</h2>
+<ol>
+<li><strong>Work on a copy.</strong> Use <strong>File &gt; Save As</strong>, so your working project stays as it was.</li>
+<li><strong>Delete render files.</strong> Choose <strong>Sequence &gt; Delete Render Files</strong>, then run Project Manager again.</li>
+<li><strong>Collect less.</strong> Untick preview files and audio conform files. Tick one sequence. If it works, add the others one at a time to find the one that fails.</li>
+<li><strong>Change the destination.</strong> Pick a new, empty folder with a short path on a local drive with enough free space.</li>
+<li><strong>Check linked compositions.</strong> Editors report it freezing on "Analyzing project" when sequences hold many Dynamic Link compositions. In the copy, render and replace them, or remove them and collect the After Effects project from After Effects.</li>
+<li><strong>Check camera plug-ins.</strong> Some editors report it failing with third-party RAW importers. Leave those sequences out and copy their footage by hand.</li>
+</ol>
+<h2>It ran, but files are missing</h2>
+<p>Project Manager does not collect the After Effects compositions linked into your timeline, or the footage inside them. Fonts stay behind too. See <a href="../../guides/premiere-project-with-after-effects/">how to collect a Premiere project with its After Effects files</a>.</p>
+<h2>Another way</h2>
+<p>TotalCollect does its own copying and does not run Project Manager. It gathers the media, linked After Effects projects and installed fonts, then checks every link. It cannot repair a damaged project, and it copies whole files without trimming them.</p>
+<a class="button honey" href="../../#download">Get TotalCollect for Windows</a>
+<h2>Sources</h2>
+<ul class="small">
+<li><a href="https://helpx.adobe.com/premiere/desktop/organize-media/transfer-files/copy-transcode-or-archive-project.html">Adobe: Copy, transcode, or archive a project</a></li>
+<li><a href="https://community.adobe.com/questions-729/premiere-pro-project-manager-not-working-1371825">Adobe Community: Project Manager not working</a></li>
+<li><a href="https://community.adobe.com/questions-729/unable-to-collect-files-with-project-manager-1561571">Adobe Community: unable to collect files</a></li>
+</ul>
+<p class="small soft">Written by CG Sudo, who makes TotalCollect. Checked on 23 December 2026.</p>
+<h2>More guides</h2>
+<ul class="lines">
+<li><a href="../../guides/send-premiere-project/">Send a Premiere project to someone else</a><p>A checklist of what has to travel, and a test before you send</p></li>
+<li><a href="../../guides/premiere-project-with-after-effects/">Collect a Premiere project with its After Effects files</a><p>What Project Manager leaves behind, and how to gather both by hand</p></li>
+<li><a href="../../guides/fix-missing-media/">Fix missing media in Premiere</a><p>Relink offline clips and compositions, and stop it happening again</p></li>
+<li><a href="../../guides/open-newer-premiere-project-in-older-version/">Open a newer Premiere project in an older version</a><p>What Adobe offers, what else exists and what each one loses</p></li>
+</ul>
+</article>
+</main>
+<footer><div class="wrap small">
+<div class="actions">
+<a href="../../#how">How it works</a>
+<a href="../../#guides">Guides</a>
+<a href="../../#questions">Questions</a>
+<a href="https://www.linkedin.com/in/cgsudo">LinkedIn</a>
+<a href="mailto:cgsudo@proton.me">cgsudo@proton.me</a>
+</div>
+<p>TotalCollect for Premiere Pro, by CG Sudo. © 2026 CG Sudo. Not affiliated with or endorsed by Adobe. Adobe, Premiere Pro and After Effects are trademarks of Adobe.</p>
+</div></footer>
+</body>
+</html>
