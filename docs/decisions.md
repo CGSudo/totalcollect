@@ -43,3 +43,4 @@
 - 2026-12-24 — The panel starts with the folder question. Until a folder is chosen, that box holds the only orange button.
 - 2026-12-24 — Open source again under Apache-2.0 with the NOTICE credit. The closed period lasted one day and covered no new release.
 - 2026-12-24 — Updates: Setup keeps a copy of itself and Windows runs it at sign-in with `--update`. It installs a newer GitHub release after checking its SHA-256, once the Adobe apps are closed. A panel cannot replace itself, because Adobe's installer needs Premiere closed. The checksum comes from GitHub too, so it catches a broken download, not a stolen GitHub account.
+- 2026-12-24 — The engine reads JSON numbers exactly (`float_roundtrip`). Without it a file time could come back one digit off, and a resumed run copied a finished file again.
