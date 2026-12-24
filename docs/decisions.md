@@ -41,3 +41,5 @@
 - 2026-12-24 — A missing file fails the package only if an active clip on an unmuted track of a packaged sequence uses it. Otherwise it is listed as "not needed" and its link stays as it was. Private media with no panel item still fails, because it can belong to a merged clip.
 - 2026-12-24 — "Clean up unused items" removes panel items and then every object the project no longer reaches, which is what Premiere saves after a delete. Shared binary data moves to the next object that uses its hash. Only the packaged copy is cleaned.
 - 2026-12-24 — The panel starts with the folder question. Until a folder is chosen, that box holds the only orange button.
+- 2026-12-24 — Open source again under Apache-2.0 with the NOTICE credit. The closed period lasted one day and covered no new release.
+- 2026-12-24 — Updates: Setup keeps a copy of itself and Windows runs it at sign-in with `--update`. It installs a newer GitHub release after checking its SHA-256, once the Adobe apps are closed. A panel cannot replace itself, because Adobe's installer needs Premiere closed. The checksum comes from GitHub too, so it catches a broken download, not a stolen GitHub account.

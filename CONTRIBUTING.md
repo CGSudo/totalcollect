@@ -29,4 +29,10 @@ Keep each pull request to one change. Use only the invented sample projects from
 
 ## Licence of your work
 
-TotalCollect is closed source. All rights reserved: see [LICENSE](LICENSE). This repository is a private backup.
+TotalCollect uses the [Apache License 2.0](LICENSE). In plain words:
+
+- Anyone may use, change and share it.
+- Anyone who shares a copy or a changed version must keep the licence and the [NOTICE](NOTICE) file with the credit to CG Sudo, and must mark the files they changed.
+- What you send in a pull request is shared under the same licence, unless you say otherwise. You keep the copyright to your own work.
+
+There are no extra terms and nothing to sign.

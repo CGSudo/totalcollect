@@ -1,31 +1,55 @@
 name: Release
 
-# Push a tag such as v0.6.0. This builds the files and makes a draft release to check before publishing.
+# A new version in plugin/manifest.json on main gets a tag, so its source stays on GitHub, and a draft release to check.
+# Publishing the draft sends the update to everyone: every installed copy looks at the latest release.
 on:
   push:
-    tags: ['v*']
+    branches: [main]
+    paths: [plugin/manifest.json]
+  workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
   windows:
+    if: github.repository == 'CGSudo/totalcollect'
     runs-on: windows-latest
     timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    env:
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - name: Look for a new version
+        id: version
+        run: |
+          tag="v$(node -p "require('./plugin/manifest.json').version")"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          if git rev-parse -q --verify "refs/tags/$tag"; then echo "new=" >> "$GITHUB_OUTPUT"; else echo "new=yes" >> "$GITHUB_OUTPUT"; fi
       - uses: actions/setup-node@v6
+        if: steps.version.outputs.new
         with:
           node-version: 22
-      - run: npm run setup
-      - run: npm run build
-      - run: npm run build:rust
-      - run: npm test
-      - run: npm run test:rust
-      - run: npm run parity
-      - run: npm run release -- ${{ github.ref_name }}
-      - name: Make a draft release
-        run: gh release create "$GITHUB_REF_NAME" dist/* --draft --verify-tag --generate-notes --title "TotalCollect ${GITHUB_REF_NAME#v}"
-        shell: bash
+      - name: Build and test
+        if: steps.version.outputs.new
+        run: |
+          npm run setup
+          npm run build
+          npm run build:rust
+          npm test
+          npm run test:rust
+          npm run parity
+          npm run release -- ${{ steps.version.outputs.tag }}
+      - name: Tag the source and make a draft release
+        if: steps.version.outputs.new
         env:
-          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          git tag "$TAG"
+          git push origin "$TAG"
+          gh release create "$TAG" dist/* --draft --verify-tag --generate-notes --title "TotalCollect ${TAG#v}"

@@ -1,9 +1,9 @@
 # TotalCollect
 
-> TotalCollect is a free panel for Premiere Pro on Windows, made by CG Sudo. It copies a Premiere project with its media, linked After Effects projects and their footage, installed fonts, LUTs and Motion Graphics templates into one folder, reconnects the copied projects to the copies and checks every link. Original media is never changed.
+> TotalCollect is a free, open-source panel for Premiere Pro on Windows, made by CG Sudo. It copies a Premiere project with its media, linked After Effects projects and their footage, installed fonts, LUTs and Motion Graphics templates into one folder, reconnects the copied projects to the copies and checks every link. Original media is never changed.
 
 - Needs: Windows, Premiere 25.6 or newer, the Creative Cloud app
-- Price: free. Licence: free to use, all rights reserved
+- Price: free. Licence: Apache-2.0
 - Mac: planned, not available
 - Not affiliated with or endorsed by Adobe
 
@@ -20,7 +20,7 @@
 
 ## Download and source
 
-- [Latest release](https://cgsudo.github.io/totalcollect/download/TotalCollect-0.6.3-Setup.exe): Windows installer
+- [Latest release](https://github.com/CGSudo/totalcollect/releases/latest): Windows installer
 
 ## Optional
 

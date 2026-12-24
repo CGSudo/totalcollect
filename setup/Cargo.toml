@@ -1,6 +1,6 @@
 [package]
 name = "totalcollect-setup"
-version = "0.6.4" # same as plugin/manifest.json; build.ps1 checks it
+version = "0.6.5" # same as plugin/manifest.json; build.ps1 checks it
 edition = "2021"
 description = "TotalCollect Setup: installs the Premiere Pro panel and the command line tool for the current user"
 license = "LicenseRef-Proprietary"

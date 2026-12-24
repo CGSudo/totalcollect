@@ -68,5 +68,5 @@ Example: collect a new kind of side file.
 
 1. Set the same version in `plugin/manifest.json` and `engine/Cargo.toml`, and in `setup/Cargo.toml` if it is there. Check the text in the panel too.
 2. Run all the checks above.
-3. Push a tag such as `v0.6.0`. GitHub builds the files and makes a draft release.
-4. Download the draft files, install them on a real computer, package a project, then publish.
+3. Push to `main`. When the version is new, GitHub builds the files, tags the source and makes a draft release.
+4. Download the draft files, install them on a real computer, package a project, then publish. Publishing sends the update to every installed copy.

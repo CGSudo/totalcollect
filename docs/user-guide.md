@@ -4,11 +4,13 @@ TotalCollect copies a Premiere project and everything it uses into one folder: f
 
 ## Install (once per computer)
 
-1. Save your work and double-click `TotalCollect-0.6.4-Setup.exe`.
+1. Save your work and double-click `TotalCollect-0.6.5-Setup.exe`.
 2. Press **Install**. If Premiere, After Effects or Media Encoder is open, Setup asks you to close it and then continues by itself.
 3. Open Premiere, then **Window > UXP Plugins > TotalCollect**.
 
 You need Windows, Premiere 25.6 or newer and the Creative Cloud app. Setup installs for your Windows account only and needs no administrator password. The same steps update an older version.
+
+**Updates install by themselves.** When you sign in to Windows, TotalCollect looks for a new version on GitHub and installs it while Premiere, After Effects and Media Encoder are closed. It only asks GitHub for the newest version and sends nothing about your projects. To turn this off, open Windows **Settings > Apps > Startup** and switch off TotalCollect. Versions before 0.6.5 need this one installed by hand first.
 
 **Windows says "Windows protected your PC".** The Setup has no paid signature yet, so Windows does not know the publisher. If you downloaded it from the TotalCollect page, choose **More info**, then **Run anyway**.
 

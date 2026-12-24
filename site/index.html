@@ -47,9 +47,9 @@
    "applicationSubCategory": "Video editing panel",
    "operatingSystem": "Windows",
    "softwareRequirements": "Premiere Pro 25.6 or newer, Creative Cloud app",
-   "softwareVersion": "0.6.3",
-   "downloadUrl": "./download/TotalCollect-0.6.3-Setup.exe",
-   "license": "https://cgsudo.github.io/totalcollect/licence.txt",
+   "softwareVersion": "0.6.5",
+   "downloadUrl": "https://github.com/CGSudo/totalcollect/releases/latest",
+   "license": "https://www.apache.org/licenses/LICENSE-2.0",
    "isAccessibleForFree": true,
    "image": "https://cgsudo.github.io/totalcollect/assets/og.png",
    "screenshot": "https://cgsudo.github.io/totalcollect/assets/panel-setup.webp",
@@ -99,7 +99,7 @@
      "name": "Is TotalCollect free?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "Yes. It is free to use, at work too."
+      "text": "Yes. It is free to use, at work too, and the source code is open under the Apache-2.0 licence."
      }
     },
     {
@@ -155,7 +155,7 @@
      "name": "Does it upload anything?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "No. The panel does not ask Premiere for network access. Your files go from your drive to the folder you choose."
+      "text": "No. The panel does not ask Premiere for network access. Your files go from your drive to the folder you choose. Only the updater goes online: at sign-in it asks GitHub for the newest version."
      }
     },
     {
@@ -199,8 +199,8 @@
 <div class="words">
 <h1>One folder.<br>Nothing missing.</h1>
 <p class="lede">TotalCollect for Premiere Pro copies a project with its footage, After Effects projects and fonts into one folder, and checks every link.</p>
-<div class="actions"><a class="button honey" href="./download/TotalCollect-0.6.3-Setup.exe">Download for Windows</a><a href="#how">See how it works</a></div>
-<p class="small soft">Free to use. Mac version planned.</p>
+<div class="actions"><a class="button honey" href="https://github.com/CGSudo/totalcollect/releases/latest">Download for Windows</a><a href="#how">See how it works</a></div>
+<p class="small soft">Free and open source. Mac version planned.</p>
 </div>
 <div class="mark"><img class="ring" src="./assets/ring.webp" width="800" height="800" alt="The TotalCollect logo: a peach ring around an orange tile"><img class="core" src="./assets/tile.webp" width="800" height="800" alt=""></div>
 </div>
@@ -299,8 +299,8 @@
 </div></section>
 <section id="download"><div class="wrap"><div class="slab wax">
 <div><h2>Free for everyone</h2>
-<div class="actions"><a class="button honey" href="./download/TotalCollect-0.6.3-Setup.exe">Download for Windows</a></div>
-<p class="small">Free to use, at home and at work.</p></div>
+<div class="actions"><a class="button honey" href="https://github.com/CGSudo/totalcollect/releases/latest">Download for Windows</a><a href="https://github.com/CGSudo/totalcollect">View the source</a></div>
+<p class="small">Open source under Apache-2.0. If you change it and share it, keep the credit to CG Sudo.</p></div>
 <div><h3>Install it once</h3>
 <ol>
 <li>Save your work and close Premiere, After Effects and Media Encoder</li>
@@ -312,14 +312,14 @@
 <section id="questions"><div class="wrap half">
 <h2>Questions</h2>
 <div class="faq">
-<details><summary>Is TotalCollect free?</summary><p>Yes. It is free to use, at work too.</p></details>
+<details><summary>Is TotalCollect free?</summary><p>Yes. It is free to use, at work too, and the source code is open under the Apache-2.0 licence.</p></details>
 <details><summary>Does it collect After Effects projects linked with Dynamic Link?</summary><p>Yes. It copies each linked After Effects project and the footage inside it, then points the copied Premiere project at the copied After Effects projects. The compositions stay editable. Save your After Effects projects first, because TotalCollect packages the last saved version.</p></details>
 <details><summary>How is it different from Project Manager in Premiere?</summary><p>Project Manager copies or transcodes the media in your sequences. It does not gather the footage inside linked After Effects projects, though it can flatten those compositions into video clips. TotalCollect keeps them editable, adds the fonts and LUTs, and checks every link in the copy. Project Manager can trim and transcode clips, and TotalCollect does not.</p></details>
 <details><summary>Does it change my original files?</summary><p>No. It never changes, moves or deletes your media or After Effects projects. It saves the Premiere project you have open, then works only on copies.</p></details>
 <details><summary>Does it copy fonts?</summary><p>It copies installed fonts, with every weight and style of each family you use. Fonts that come only from Adobe Fonts are listed in the readme instead, because Adobe's licence does not allow copying them.</p></details>
 <details><summary>Does the other person need TotalCollect?</summary><p>No. They open the Premiere project in the folder like any other project. They need the same Premiere and After Effects version or newer, and any third-party effects you used.</p></details>
 <details><summary>Can I package only some sequences?</summary><p>Yes. Tick the ones you want. Nested sequences come along when a ticked sequence uses them.</p></details>
-<details><summary>Does it upload anything?</summary><p>No. The panel does not ask Premiere for network access. Your files go from your drive to the folder you choose.</p></details>
+<details><summary>Does it upload anything?</summary><p>No. The panel does not ask Premiere for network access. Your files go from your drive to the folder you choose. Only the updater goes online: at sign-in it asks GitHub for the newest version.</p></details>
 <details><summary>Does it work on a Mac?</summary><p>Not yet. TotalCollect runs on Windows today, and a Mac version is planned.</p></details>
 <details><summary>Can I package many projects at once?</summary><p>Yes, from the command line. <code>TotalCollect.exe</code> does the same job without opening Premiere, so you can run it overnight.</p></details>
 </div>
@@ -347,10 +347,11 @@
 <a href="./#how">How it works</a>
 <a href="./#guides">Guides</a>
 <a href="./#questions">Questions</a>
+<a href="https://github.com/CGSudo/totalcollect">Source code</a>
 <a href="https://www.linkedin.com/in/cgsudo">LinkedIn</a>
 <a href="mailto:cgsudo@proton.me">cgsudo@proton.me</a>
 </div>
-<p>TotalCollect for Premiere Pro, by CG Sudo. © 2026 CG Sudo. Not affiliated with or endorsed by Adobe. Adobe, Premiere Pro and After Effects are trademarks of Adobe.</p>
+<p>TotalCollect for Premiere Pro, by CG Sudo. Apache-2.0 licence. Not affiliated with or endorsed by Adobe. Adobe, Premiere Pro and After Effects are trademarks of Adobe.</p>
 </div></footer>
 </body>
 </html>

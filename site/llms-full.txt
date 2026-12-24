@@ -1,9 +1,9 @@
 # TotalCollect
 
-> TotalCollect is a free panel for Premiere Pro on Windows, made by CG Sudo. It copies a Premiere project with its media, linked After Effects projects and their footage, installed fonts, LUTs and Motion Graphics templates into one folder, reconnects the copied projects to the copies and checks every link. Original media is never changed.
+> TotalCollect is a free, open-source panel for Premiere Pro on Windows, made by CG Sudo. It copies a Premiere project with its media, linked After Effects projects and their footage, installed fonts, LUTs and Motion Graphics templates into one folder, reconnects the copied projects to the copies and checks every link. Original media is never changed.
 
 - Needs: Windows, Premiere 25.6 or newer, the Creative Cloud app
-- Price: free. Licence: free to use, all rights reserved
+- Price: free. Licence: Apache-2.0
 - Mac: planned, not available
 - Not affiliated with or endorsed by Adobe
 
@@ -14,9 +14,9 @@ URL: https://cgsudo.github.io/totalcollect/
 
 TotalCollect for Premiere Pro copies a project with its footage, After Effects projects and fonts into one folder, and checks every link.
 
-Download for Windows (https://cgsudo.github.io/totalcollect/download/TotalCollect-0.6.3-Setup.exe) See how it works
+Download for Windows (https://github.com/CGSudo/totalcollect/releases/latest) See how it works
 
-Free to use. Mac version planned.
+Free and open source. Mac version planned.
 
 [Image: The TotalCollect logo: a peach ring around an orange tile]
 
@@ -132,9 +132,9 @@ You get a warning when an After Effects expression may read a file.
 
 ## Free for everyone
 
-Download for Windows (https://cgsudo.github.io/totalcollect/download/TotalCollect-0.6.3-Setup.exe) 
+Download for Windows (https://github.com/CGSudo/totalcollect/releases/latest) 
 
-Free to use, at home and at work.
+Open source under Apache-2.0. If you change it and share it, keep the credit to CG Sudo.
 
 ### Install it once
 
@@ -149,7 +149,7 @@ Needs Windows, Premiere 25.6 or newer and the Creative Cloud app. A Mac version 
 ## Questions
 
 ### Is TotalCollect free?
-Yes. It is free to use, at work too.
+Yes. It is free to use, at work too, and the source code is open under the Apache-2.0 licence.
 
 ### Does it collect After Effects projects linked with Dynamic Link?
 Yes. It copies each linked After Effects project and the footage inside it, then points the copied Premiere project at the copied After Effects projects. The compositions stay editable. Save your After Effects projects first, because TotalCollect packages the last saved version.
@@ -170,7 +170,7 @@ No. They open the Premiere project in the folder like any other project. They ne
 Yes. Tick the ones you want. Nested sequences come along when a ticked sequence uses them.
 
 ### Does it upload anything?
-No. The panel does not ask Premiere for network access. Your files go from your drive to the folder you choose.
+No. The panel does not ask Premiere for network access. Your files go from your drive to the folder you choose. Only the updater goes online: at sign-in it asks GitHub for the newest version.
 
 ### Does it work on a Mac?
 Not yet. TotalCollect runs on Windows today, and a Mac version is planned.
@@ -226,7 +226,7 @@ Project Manager can convert the compositions to video clips. That is useful for 
 
 ## In one step
 
-TotalCollect is a free panel for Premiere. It copies the Premiere project, every linked After Effects project and the footage inside them, then points the copied projects at the copied files. The compositions stay live.
+TotalCollect is a free, open-source panel for Premiere. It copies the Premiere project, every linked After Effects project and the footage inside them, then points the copied projects at the copied files. The compositions stay live.
 
 It checks each link and lists anything it could not find. Two things still need you: save your After Effects projects first, and save any .aepx project as .aep.
 
@@ -509,11 +509,13 @@ TotalCollect copies a Premiere project and everything it uses into one folder: f
 
 ## Install (once per computer)
 
-1. Save your work and double-click `TotalCollect-0.6.3-Setup.exe`.
+1. Save your work and double-click `TotalCollect-0.6.5-Setup.exe`.
 2. Press **Install**. If Premiere, After Effects or Media Encoder is open, Setup asks you to close it and then continues by itself.
 3. Open Premiere, then **Window > UXP Plugins > TotalCollect**.
 
 You need Windows, Premiere 25.6 or newer and the Creative Cloud app. Setup installs for your Windows account only and needs no administrator password. The same steps update an older version.
+
+**Updates install by themselves.** When you sign in to Windows, TotalCollect looks for a new version on GitHub and installs it while Premiere, After Effects and Media Encoder are closed. It only asks GitHub for the newest version and sends nothing about your projects. To turn this off, open Windows **Settings > Apps > Startup** and switch off TotalCollect. Versions before 0.6.5 need this one installed by hand first.
 
 **Windows says "Windows protected your PC".** The Setup has no paid signature yet, so Windows does not know the publisher. If you downloaded it from the TotalCollect page, choose **More info**, then **Run anyway**.
 
@@ -555,6 +557,15 @@ You can keep editing while it copies. If you save the project during the run, To
 
 Your choices are remembered.
 
+**Where should it go?**
+
+| Button | What it does |
+| --- | --- |
+| Separate folder | Makes a new folder to send or archive. Press **Choose a folder…** first. The package gets its own folder there, named after the project. **Change…** picks another place |
+| Next to my project | Copies outside files in beside your project and saves a second project named `<project> (TotalCollect)` |
+
+The orange box stays until you choose. The folder is asked for every time and never remembered.
+
 **Which sequences?**
 
 | What you tick | What is copied |
@@ -564,12 +575,13 @@ Your choices are remembered.
 
 The other sequences stay in the project, but their own media is not copied. Nested sequences are included when a chosen sequence uses them. Press **Show** to pick one by hand. A nested sequence you no longer use anywhere is listed there too, if it still has its default name. With 10 or more sequences the panel lists eight, the open one first. Press **Show all** for the rest. The list updates when you save the project.
 
-**Where should it go?**
+**Start clean?**
 
-| Button | What it does |
+| Option | What it does |
 | --- | --- |
-| Separate folder | Makes a new folder to send or archive. TotalCollect asks where when you start, or press **Choose…** to pick it first. The package gets its own folder there, named after the project. **Clear** forgets the choice |
-| Next to my project | Copies outside files in beside your project and saves a second project named `<project> (TotalCollect)` |
+| Clean up unused items | Removes clips, bins and sequences your ticked sequences don't use from the packaged project, and doesn't copy their files. Your own project is never changed |
+
+Muted tracks and disabled clips stay, because they are part of your edit.
 
 **How should it be organised?**
 
@@ -642,7 +654,8 @@ They need the same Premiere and After Effects version or newer (or the older cop
 | What you see | What to do |
 | --- | --- |
 | Red banner about old versions | Close Premiere and run TotalCollect Setup again |
-| Source missing | The original is gone or its drive is off. Reconnect it, or relink it in Premiere, then package again |
+| Source missing | The original is gone or its drive is off. Reconnect it, or relink it in Premiere, then package again. TotalCollect first tries every address Premiere has saved for the file |
+| "Not found, but nothing in your edit shows or plays it" | Nothing. The file is missing, but it is unused, muted or disabled, so the package is still complete |
 | Another program is using a file | Finish the export or copy, then package again |
 | Not enough space | Free some space or choose another folder. A retry only needs room for what is left |
 | Computer or Premiere closed midway | Open the project and package with the same options. It continues |
@@ -666,5 +679,3 @@ TotalCollect cannot confirm them:
 ```
 
 Save the project in Premiere first. The exe reads the file on disk.
-
-URL: https://cgsudo.github.io/totalcollect/guides/user-guide/

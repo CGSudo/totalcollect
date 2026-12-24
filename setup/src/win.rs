@@ -64,6 +64,54 @@ fn creative_cloud_runs() -> bool {
     running().is_some_and(|names| names.iter().any(|name| name == "adobe desktop service"))
 }
 
+const RUN_KEY: windows::core::PCWSTR = windows::core::w!(r"Software\Microsoft\Windows\CurrentVersion\Run");
+const RUN_NAME: windows::core::PCWSTR = windows::core::w!("TotalCollect updates");
+
+/// Setup's own copy, which looks for updates.
+fn updater() -> PathBuf {
+    env("LOCALAPPDATA").join(r"Programs\TotalCollect\TotalCollect-Setup.exe")
+}
+
+/// Runs one of Windows' own tools without a window and gives back what it printed.
+fn system(tool: &str, args: &[&std::ffi::OsStr]) -> Result<String, String> {
+    let exe = env("SystemRoot").join("System32").join(tool);
+    let done = std::process::Command::new(exe).args(args).creation_flags(CREATE_NO_WINDOW).output().map_err(|e| format!("{tool}: {e}"))?;
+    if !done.status.success() {
+        return Err(format!("{tool} stopped with {}: {}", done.status, String::from_utf8_lossy(&done.stderr).trim()));
+    }
+    Ok(String::from_utf8_lossy(&done.stdout).into_owned())
+}
+
+/// Looks for a newer release and installs it. With `dry` it stops after the download has been checked.
+pub fn update(host: &Windows, dry: bool) -> Result<(), String> {
+    let folder = env("LOCALAPPDATA").join("TotalCollect").join("update");
+    let _ = std::fs::remove_dir_all(&folder); // the last update's Setup
+    // Sign-in can come before the network, so curl keeps trying for a few minutes.
+    let web = ["-fsSL", "--proto", "=https", "--proto-redir", "=https", "--retry", "8", "--retry-all-errors", "--retry-delay", "20", "-A", "TotalCollect-Setup"];
+    let curl = |more: &[&std::ffi::OsStr]| system("curl.exe", &[&web.map(std::ffi::OsStr::new)[..], more].concat());
+    let Some(offer) = crate::update::offer(&curl(&[crate::update::LATEST.as_ref()])?, flow::VERSION) else {
+        host.log(&format!("TotalCollect {} is up to date.", flow::VERSION));
+        return Ok(());
+    };
+    std::fs::create_dir_all(&folder).map_err(|e| e.to_string())?;
+    let setup = folder.join(format!("TotalCollect-{}-Setup.exe", offer.version));
+    curl(&["-o".as_ref(), setup.as_os_str(), offer.url.as_ref()])?;
+    let printed = system("certutil.exe", &["-hashfile".as_ref(), setup.as_os_str(), "SHA256".as_ref()])?;
+    if !printed.lines().any(|line| line.trim().replace(' ', "").eq_ignore_ascii_case(&offer.sha256)) {
+        let _ = std::fs::remove_file(&setup);
+        return Err(format!("The download of {} does not match its checksum, so it was deleted.", offer.version));
+    }
+    host.log(&format!("Downloaded and checked TotalCollect {}.", offer.version));
+    if dry {
+        return Ok(());
+    }
+    while !host.open_apps().is_empty() {
+        std::thread::sleep(Duration::from_secs(30));
+    }
+    // Not waited for: the new Setup replaces this file, which has to be closed by then.
+    std::process::Command::new(&setup).arg("--silent").creation_flags(CREATE_NO_WINDOW).spawn().map(|_| ()).map_err(|e| e.to_string())
+}
+
 impl Host for Windows {
     fn open_apps(&self) -> Vec<String> {
         let Some(names) = running() else { return vec!["Adobe apps".into()] }; // cannot look, so do not claim they are closed
@@ -140,6 +188,24 @@ impl Host for Windows {
         }
         self.log(&format!("Started Creative Cloud in {} ms", start.elapsed().as_millis()));
         true
+    }
+    fn updates(&self, on: bool) -> std::io::Result<()> {
+        use windows::Win32::System::Registry::*;
+        let copy = updater();
+        if !on {
+            let _ = unsafe { RegDeleteKeyValueW(HKEY_CURRENT_USER, RUN_KEY, RUN_NAME) };
+            let removed = if copy.is_file() { std::fs::remove_file(&copy) } else { Ok(()) };
+            let _ = std::fs::remove_dir(copy.parent().unwrap()); // only when empty
+            return removed;
+        }
+        let own = std::env::current_exe()?;
+        if own != copy {
+            std::fs::create_dir_all(copy.parent().unwrap())?;
+            std::fs::copy(own, &copy)?;
+        }
+        let command: Vec<u16> = format!("\"{}\" --update\0", copy.display()).encode_utf16().collect();
+        unsafe { RegSetKeyValueW(HKEY_CURRENT_USER, RUN_KEY, RUN_NAME, REG_SZ.0, Some(command.as_ptr().cast()), (command.len() * 2) as u32) }.ok()?;
+        Ok(())
     }
     fn upi_db(&self) -> PathBuf {
         env("APPDATA").join(r"Adobe\UPI\Configuration\DB\UPI.db")

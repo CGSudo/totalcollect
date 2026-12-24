@@ -10,6 +10,6 @@ One person looks after this project, so there is no promised reply time. Fixes g
 
 - It can read and write files, because it copies your media. It writes to the package folder and to its own settings and log folder.
 - It never writes to your original projects or media. **Save** in Premiere is the one exception: the panel asks Premiere to save the open project before it starts.
-- It has no network permission. The LinkedIn and email links open in your own browser or mail app. See `requiredPermissions` in `plugin/manifest.json`.
+- The panel has no network permission. Setup keeps a copy of itself that runs at Windows sign-in, asks GitHub for the newest release, checks the SHA-256 of the download and installs it. It sends nothing about you or your projects. Turn it off in Windows Settings > Apps > Startup. The LinkedIn and email links open in your own browser or mail app. See `requiredPermissions` in `plugin/manifest.json`.
 
 Packages hold a report and a log with file names and folder paths. Look at them before you send a package to someone who should not see those.

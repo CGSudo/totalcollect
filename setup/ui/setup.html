@@ -192,7 +192,7 @@ function ready() {
       buttons: [["Remove", start], ["Cancel", () => { if (state.remove) return send("close"); remove = false; ready(); }]] });
   }
   const old = installed.length > 0 && installed.some((v) => v !== version);
-  const [text, label] = !installed.length ? [`Version ${version}, for your Windows account only`, "Install"]
+  const [text, label] = !installed.length ? [`Version ${version}, for your Windows account only. Later updates install by themselves`, "Install"]
     : old ? [`Updates version ${list([...new Set(installed)])} to ${version}`, "Update"]
       : [`Version ${version} is already installed`, "Install again"];
   show("ready", { title: "TotalCollect for Premiere Pro", text, detail: note, buttons: [[label, start]],

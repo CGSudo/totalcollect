@@ -1,6 +1,6 @@
 [package]
 name = "totalcollect"
-version = "0.6.4"
+version = "0.6.5"
 edition = "2021"
 description = "TotalCollect engine: collect Premiere projects with Dynamic Link After Effects footage"
 

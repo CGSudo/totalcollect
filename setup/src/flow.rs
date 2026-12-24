@@ -23,6 +23,10 @@ pub trait Host {
     fn file(&self, _name: &str) {}
     /// Adobe's installer waits five minutes and then fails when Creative Cloud is closed, so it is started first.
     fn wake_creative_cloud(&self) -> bool;
+    /// Turns the update check at sign-in on or off.
+    fn updates(&self, _on: bool) -> std::io::Result<()> {
+        Ok(())
+    }
 }
 
 pub struct Payload {
