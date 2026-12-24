@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { gunzipSync } from 'node:zlib';
-import { parsePrproj, rewritePrproj } from '../src/core/prproj.js';
+import { cleanPrproj, parsePrproj, rewritePrproj } from '../src/core/prproj.js';
 
 const rewrite = (xml, resolvePath = () => undefined, chosenSequences) =>
   rewritePrproj(xml, { target: '/archive/copy.prproj', resolvePath, rebinByType: true, chosenSequences });
@@ -138,3 +138,26 @@ for (const name of ['harbour-lights/Harbour Lights', 'paper-boats/Paper Boats', 
     assert.equal(rewrite(collected.xml).xml, collected.xml);
   });
 }
+
+test('cleaning removes unused items, emptied bins and their objects, and keeps shared data', () => {
+  const xml = `<PremiereData Version="3">
+    <Project ObjectRef="1"/><Project ObjectID="1"><RootProjectItem ObjectURef="root"/></Project>
+    ${item('RootProjectItem', 'ObjectUID="root"', 'Root Bin', container(uid('junk'), uid('used'), uid('main'), uid('old')))}
+    ${item('BinProjectItem', 'ObjectUID="junk"', 'Junk', container(uid('spare')))}
+    ${media('spare', '/m/spare.mov').replace('</FilePath>', '</FilePath><Prefs BinaryHash="h1">QUJD</Prefs>')}
+    ${media('used', '/m/used.mov').replace('</FilePath>', '</FilePath><Prefs BinaryHash="h1"/>')}
+    ${item('SequenceProjectItem', 'ObjectUID="main"', 'Main', '<Sequence ObjectURef="cut"/>')}
+    <Sequence ObjectUID="cut"><Name>Main</Name></Sequence>
+    ${item('SequenceProjectItem', 'ObjectUID="old"', 'Old', '<Sequence ObjectURef="cut-old"/>')}
+    <Sequence ObjectUID="cut-old"><Name>Old</Name></Sequence>
+  </PremiereData>`;
+  const cleaned = cleanPrproj(xml, ['used', 'main']);
+  assert.deepEqual(ids(parsePrproj(cleaned)), ['main', 'used']);
+  assert.doesNotMatch(cleaned, /spare|junk|cut-old/i);
+  assert.match(cleaned, /<Prefs BinaryHash="h1">QUJD<\/Prefs>/);
+  const known = new Set([...cleaned.matchAll(/Object(?:UID|ID)="([^"]+)"/g)].map(([, id]) => id));
+  for (const [, id] of cleaned.matchAll(/ObjectU?Ref="([^"]+)"/g)) assert.ok(known.has(id), id);
+  assert.equal(cleanPrproj(cleaned, ['used', 'main']), cleaned);
+  assert.equal(cleanPrproj(xml, ['spare', 'used', 'main', 'old']), xml);
+  assert.deepEqual(ids(parsePrproj(rewrite(cleaned).xml)), ['main', 'used']);
+});

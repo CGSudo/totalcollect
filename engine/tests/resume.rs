@@ -49,7 +49,10 @@ fn interrupted_copy_resumes_and_verifies() {
     assert_eq!(copies.results[0].status, "copied");
     assert_eq!(fs::read(output.join("clip.mov")).unwrap(), b"source clip");
     assert!(!output.join("clip.mov.totalcollect-partial").exists());
-    assert_eq!(fs::read(output.join("clip.mov.partial")).unwrap(), b"another program");
+    assert_eq!(
+        fs::read(output.join("clip.mov.partial")).unwrap(),
+        b"another program"
+    );
     let rewrite = relink::rewrite_collection(
         relink::Request {
             source: &source.to_string_lossy(),

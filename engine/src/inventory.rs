@@ -212,7 +212,11 @@ fn local_candidates(
     original: Option<&str>,
 ) -> Vec<String> {
     let windows = windows_dialect(path);
-    let mut locations = hints.to_vec();
+    // Premiere can keep a dead first address beside a working one, often on a network drive.
+    let (elsewhere, mut locations): (Vec<String>, Vec<String>) = hints
+        .iter()
+        .cloned()
+        .partition(|hint| windows_dialect(hint) || hint.starts_with(['/', '\\']));
     if let Some(original) = original {
         let is_absolute = |path: &str| {
             if windows {
@@ -228,6 +232,7 @@ fn local_candidates(
         }
     }
     locations.push(path.to_owned());
+    locations.extend(elsewhere);
     let mut seen = HashSet::new();
     locations
         .into_iter()
@@ -241,6 +246,14 @@ fn hints(fields: &Value) -> Vec<String> {
         .iter()
         .filter_map(Value::as_str)
         .map(prproj::decode_relative_path)
+        .chain(
+            ["ActualMediaFilePath", "FilePath"]
+                .into_iter()
+                .flat_map(|field| arr(&fields[field]))
+                .filter_map(Value::as_str)
+                .map(str::to_owned),
+        )
+        .filter(|path| !path.is_empty() && !path.bytes().all(|b| b.is_ascii_digit()))
         .collect()
 }
 

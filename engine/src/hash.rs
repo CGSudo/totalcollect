@@ -9,6 +9,9 @@ pub fn hex(bytes: &[u8]) -> String {
 
 pub fn file(path: &Path) -> io::Result<String> {
     let mut digest = Sha256::new();
-    io::copy(&mut io::BufReader::with_capacity(1 << 22, File::open(path)?), &mut digest)?;
+    io::copy(
+        &mut io::BufReader::with_capacity(1 << 22, File::open(path)?),
+        &mut digest,
+    )?;
     Ok(format!("{:x}", digest.finalize()))
 }

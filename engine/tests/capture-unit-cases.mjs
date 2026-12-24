@@ -8,6 +8,7 @@ const recorder = new URL('record.mjs', target);
 await writeFile(recorder, [
   ...['planner', 'prproj', 'aep', 'fonts', 'pointer'].map(name =>
     'import * as ' + name + ' from ' + JSON.stringify(new URL('src/core/' + name + '.js', root).href) + ';'),
+  'export { leftOutLinks } from ' + JSON.stringify(new URL('src/core/relink.js', root).href) + ';',
   'export { resolveFonts } from ' + JSON.stringify(new URL('tools/inventory.mjs', root).href) + ';',
   String.raw`
 export const cases = [];
@@ -28,6 +29,7 @@ function capture(module, method, args, callback = null) {
 export const planCollect = (...args) => capture(planner, 'planCollect', args);
 export const pointerHtml = (...args) => capture(pointer, 'pointerHtml', args);
 export const parsePrproj = (...args) => capture(prproj, 'parsePrproj', args);
+export const cleanPrproj = (...args) => capture(prproj, 'cleanPrproj', args);
 export const mediaPathKey = (...args) => capture(prproj, 'mediaPathKey', args);
 export const parseAep = (...args) => capture(aep, 'parseAep', args);
 export const ascendCounts = (...args) => capture(aep, 'ascendCounts', args);
@@ -54,12 +56,12 @@ const { cases } = await import(recorder);
 for (const name of ['planner', 'inventory', 'rebin']) {
   const input = await readFile(new URL('tools/' + name + '.test.mjs', root), 'utf8');
   const source = input
-    .replace(/from '\.\.\/src\/core\/(?:prproj|aep|fonts|pointer|planner)\.js'/g, "from './record.mjs'")
+    .replace(/from '\.\.\/src\/core\/(?:prproj|aep|fonts|pointer|planner|relink)\.js'/g, "from './record.mjs'")
     .replace("from './inventory.mjs'", "from './record.mjs'")
     .replace("import { test } from 'node:test';", String.raw`
 function test(name, options, run) {
   if (options.skip || /local fx\.aep|font resolver/.test(name)) return;
-  (run ?? options)();
+  queueMicrotask(run ?? options); // after the module body, like node:test
 }
 `);
   const file = new URL(name + '.mjs', target);

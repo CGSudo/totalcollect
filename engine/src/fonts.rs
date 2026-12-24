@@ -372,9 +372,9 @@ pub fn resolve_fonts(references: &[Value], locations: &Locations) -> (Vec<Value>
             for (i, face) in faces.iter().enumerate() {
                 if !face.adobe
                     && !found[..direct].contains(&i)
-                    && ["family", "legacyFamily"]
-                        .iter()
-                        .any(|f| key(&face.names[*f]).is_some_and(|s| families.contains(&family_root(&s))))
+                    && ["family", "legacyFamily"].iter().any(|f| {
+                        key(&face.names[*f]).is_some_and(|s| families.contains(&family_root(&s)))
+                    })
                 {
                     found.push(i);
                 }

@@ -2,7 +2,7 @@
   "manifestVersion": 5,
   "id": "com.totalcollect.premiere",
   "name": "TotalCollect",
-  "version": "0.6.3",
+  "version": "0.6.4",
   "main": "index.html",
   "host": {
     "app": "premierepro",

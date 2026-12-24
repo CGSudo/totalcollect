@@ -196,6 +196,7 @@ impl Package<'_> {
                     "missing",
                     "offline",
                     "unavailable",
+                    "not needed",
                     "unscanned after effects",
                 ]
                 .iter()

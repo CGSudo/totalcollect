@@ -22,7 +22,7 @@ export async function verifyPackage(root, projects, io, leftOut = []) {
   const rootKey = pathKey(root);
   const checked = { premiere: 0, afterEffects: 0 };
   const problems = [];
-  const expectedOutside = new Set(leftOut.map(([key]) => key));
+  const expectedOutside = new Map(leftOut.map(([key, , spare]) => [key, spare]));
   const outside = new Set();
   const pending = [...projects];
   const visited = new Set();
@@ -77,6 +77,7 @@ export async function verifyPackage(root, projects, io, leftOut = []) {
           if (links.has(key)) continue;
           links.add(key);
           checked[type]++;
+          if (expectedOutside.get(pathKey(target))) continue;
           if (!inside(pathKey(target), rootKey) && expectedOutside.has(pathKey(target))) {
             outside.add(target);
             continue;

@@ -109,7 +109,7 @@ function options() {
   return { structure: choice.structure, targetVersion: choice.targetVersion, ...active,
     into: choice.inPlace ? undefined : choice.destination,
     proxyMode: overview && !overview.proxies ? 'both' : choice.proxyMode,
-    sequences: wholeProject() ? [] : chosen().map(({ id }) => id), inPlace: choice.inPlace };
+    sequences: wholeProject() && !(choice.clean && overview) ? [] : chosen().map(({ id }) => id), inPlace: choice.inPlace };
 }
 function remember() {
   const { destination, inPlace, ...saved } = choice; // where a package goes is asked every time
@@ -244,12 +244,15 @@ function destinationSection() {
     return node;
   };
   const folder = choice.destination;
+  const ask = !choice.inPlace && !folder;
   return section('Where should it go?', null, h('cards', card(false, 'Separate folder', 'Best for handing over or archiving'),
     card(true, 'Next to my project', 'Gathers copies beside the project file')),
-  h('group', h('item', h('row', choice.inPlace
+  ask ? h('ask', h('title', 'Choose a folder'), h('small', 'Your package gets its own folder inside it, named after the project.'),
+    h('buttons', button('Choose a folder…', chooseFolder, 'primary')))
+  : h('group', h('item', h('row', choice.inPlace
     ? h('text', h('cut', overview ? nativePath(overview.path).replace(/[\\/][^\\/]+$/, '') : 'Your project’s folder'), h('why', 'Your original files stay where they are.'))
-    : h('text', h('cut', folder ?? 'You choose the folder when you start'), folder && h('why', 'Your package gets its own folder here, named after the project.')),
-  !choice.inPlace && folder && link('Clear', () => change(() => { choice.destination = undefined; })), !choice.inPlace && link('Choose…', chooseFolder)))));
+    : h('text', h('wrap', folder), h('why', 'Your package gets its own folder here, named after the project.')),
+  !choice.inPlace && link('Change…', chooseFolder)))));
 }
 const folderArt = { 'Main Sequences': 'sequence', 'Other Sequences': 'sequence', 'Nested Sequences': 'sequence', Video: 'video', Images: 'image',
   Music: 'music', Graphics: 'graphics', 'After Effects': 'effects', Fonts: 'fonts' };
@@ -302,7 +305,7 @@ function proxyItem() {
 function setupView() {
   const name = overview ? baseName(overview.path).replace(/\.prproj$/i, '') : 'TotalCollect';
   return [h('head', logo, h('names', h('title cut', name), h('small soft', 'TotalCollect ' + 'v' + manifest.version)), link('Refresh', () => load(true))),
-    sequenceSection(), destinationSection(), layoutSection(),
+    destinationSection(), sequenceSection(), section('Start clean?', null, h('group', switchItem('clean'))), layoutSection(),
     section('What goes with it?', null, h('group', ...['aeRelink', 'fonts', 'luts', 'mogrt', 'sidecars'].map(switchItem), proxyItem())),
     olderSection(), moreSection(), makerLine()];
 }
@@ -406,7 +409,8 @@ function render() {
   if (view !== 'setup') return;
   const count = chosen().length;
   const empty = overview && overview.sequences.length > 0 && !count;
-  element('collect').className = 'button primary' + (empty ? ' blocked' : '');
+  const ask = !choice.inPlace && !choice.destination; // one orange button at a time: the folder comes first
+  element('collect').className = 'button' + (ask ? '' : ' primary') + (empty ? ' blocked' : '');
   element('collect').textContent = empty ? 'Choose a sequence first' : wholeProject() ? 'Package the whole project' : 'Package ' + plural(count, 'sequence');
   element('analyse').className = 'button' + (empty ? ' blocked' : '');
   element('summary').textContent = [layouts[choice.structure].label, choice.inPlace ? 'Next to my project' : choice.destination ? baseName(choice.destination) : 'Asks where to save',

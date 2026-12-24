@@ -21,7 +21,7 @@ use totalcollect::{
 
 const FLAGS: &str = concat!(
     " [--structure bins|flat|disk|type] [--dry-run] [--hash] [--concurrency N] [--outside-only]",
-    " [--used-only] [--sequence name-or-id] [--skip-muted] [--skip-disabled] [--used-angles-only]",
+    " [--used-only] [--clean] [--sequence name-or-id] [--skip-muted] [--skip-disabled] [--used-angles-only]",
     " [--no-fonts] [--no-luts] [--no-mogrt] [--no-sidecars] [--previews]"
 );
 const USAGE: &str = "Usage: node tools/collect.mjs <project.prproj> <destDir|--in-place>";
@@ -122,6 +122,7 @@ fn arguments(values: &[String]) -> Result<Args, String> {
                 "--in-place" => &mut args.options.in_place,
                 "--outside-only" => &mut args.options.outside_only,
                 "--used-only" => &mut args.options.used_only,
+                "--clean" => &mut args.options.clean,
                 "--skip-muted" => &mut args.options.skip_muted,
                 "--skip-disabled" => &mut args.options.skip_disabled,
                 "--used-angles-only" => &mut args.options.used_angles_only,

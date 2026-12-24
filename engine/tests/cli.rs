@@ -277,7 +277,11 @@ fn font_resolution_matches_typographic_and_legacy_names_including_adobe() {
 
     // One used style brings the rest of its installed family, and never an unrelated font.
     let swap = |from: &str, to: &str| {
-        let wide = |s: &str| s.encode_utf16().flat_map(u16::to_be_bytes).collect::<Vec<_>>();
+        let wide = |s: &str| {
+            s.encode_utf16()
+                .flat_map(u16::to_be_bytes)
+                .collect::<Vec<_>>()
+        };
         let (from, to) = (wide(from), wide(to));
         let mut out = bytes.clone();
         for at in 0..=out.len() - from.len() {
@@ -289,7 +293,8 @@ fn font_resolution_matches_typographic_and_legacy_names_including_adobe() {
     };
     let thin = scratch.file("local/z-thin.otf", &swap("Bold", "Thin"));
     scratch.file("local/z-other.otf", &swap("Fixture", "Another"));
-    let (fonts, _) = fonts::resolve_fonts(&[json!({"postScriptName":"FixtureSans-Bold"})], &locations);
+    let (fonts, _) =
+        fonts::resolve_fonts(&[json!({"postScriptName":"FixtureSans-Bold"})], &locations);
     assert_eq!(fonts.len(), 3);
     assert_eq!(fonts[2]["path"], paths::native(&paths::portable(&thin)));
     assert_eq!(fonts[2]["postScriptName"], "FixtureSans-Thin");

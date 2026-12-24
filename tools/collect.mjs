@@ -173,7 +173,7 @@ async function main() {
     allowPositionals: true,
     options: { structure: { type: 'string', default: 'bins' }, 'dry-run': { type: 'boolean' },
       hash: { type: 'boolean' }, concurrency: { type: 'string', default: '4' },
-      'outside-only': { type: 'boolean' }, 'used-only': { type: 'boolean' }, 'in-place': { type: 'boolean' },
+      'outside-only': { type: 'boolean' }, 'used-only': { type: 'boolean' }, clean: { type: 'boolean' }, 'in-place': { type: 'boolean' },
       sequence: { type: 'string', multiple: true }, 'skip-muted': { type: 'boolean' }, 'skip-disabled': { type: 'boolean' },
       'used-angles-only': { type: 'boolean' }, previews: { type: 'boolean' },
       ...Object.fromEntries(extraOptions.filter((name) => name !== 'previews').map((name) => ['no-' + name, { type: 'boolean' }])) },
@@ -184,7 +184,7 @@ async function main() {
   if ((inPlace ? positionals.length < 1 || positionals.length > 2 : positionals.length !== 2) || !/\.prproj$/i.test(project ?? '') ||
       !['bins', 'flat', 'disk', 'type'].includes(values.structure) || !Number.isSafeInteger(concurrency) || concurrency < 1) {
     throw new Error('Usage: node tools/collect.mjs <project.prproj> <destDir|--in-place> [--structure bins|flat|disk|type]'
-      + ' [--dry-run] [--hash] [--concurrency N] [--outside-only] [--used-only] [--sequence name-or-id]'
+      + ' [--dry-run] [--hash] [--concurrency N] [--outside-only] [--used-only] [--clean] [--sequence name-or-id]'
       + ' [--skip-muted] [--skip-disabled] [--used-angles-only] [--no-fonts] [--no-luts] [--no-mogrt] [--no-sidecars] [--previews]');
   }
   const source = await realpath(resolve(project));
@@ -213,7 +213,7 @@ async function main() {
   }
   const planOptions = { structure: values.structure, proxyMode: 'both', outsideProjectOnly: values['outside-only'], destDir, inPlace,
     reservedNames: [projectFile],
-    usedOnly: values['used-only'], sequences: values.sequence, skipMuted: values['skip-muted'],
+    usedOnly: values['used-only'], clean: values.clean, sequences: values.sequence, skipMuted: values['skip-muted'],
     skipDisabled: values['skip-disabled'], usedAnglesOnly: values['used-angles-only'],
     ...Object.fromEntries(extraOptions.map((name) => [name, name === 'previews' ? values.previews : !values['no-' + name]])),
   };

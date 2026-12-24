@@ -187,14 +187,7 @@ export function rewritePrproj(xml, { target, resolvePath, rebinByType = false, c
       append(node, encode(native(parentPath(targetDir))));
     }
   }
-  let start = 0;
-  const output = [];
-  for (const patch of patches.sort((a, b) => a.start - b.start)) {
-    output.push(xml.slice(start, patch.start), patch.text);
-    start = patch.end;
-  }
-  output.push(xml.slice(start));
-  const rewritten = output.join('');
+  const rewritten = patched(xml, patches);
   if (rebin) {
     const result = panelLayout(readXml(rewritten));
     const actual = referenceCounts(result.references);
@@ -254,6 +247,94 @@ function referenceCounts(entries) {
     counts.set(key, (counts.get(key) ?? 0) + 1);
   }
   return counts;
+}
+
+const itemList = (rows, newline) => [
+  '<Items Version="1">',
+  ...rows.map(({ attrs: { Index, ...attrs } }, index) => `\t\t\t\t<Item${xmlAttrs({ Index: String(index), ...attrs })}/>`),
+  '\t\t\t</Items>',
+].join(newline);
+
+// Takes the panel items that are not in keep out of the project, with emptied bins and every object only they used.
+// Premiere saves only what the project reaches, so this leaves the file Premiere would write after deleting them.
+export function cleanPrproj(xml, keep) {
+  const project = readXml(xml, true);
+  const { root, resolve } = objectReferences(project);
+  const newline = xml.includes('\r\n') ? '\r\n' : '\n';
+  const wanted = new Set(keep);
+  const lists = [];
+  const dropped = new Set();
+  const seen = new Set();
+  function prune(bin) {
+    seen.add(bin);
+    const items = child(containerOf(bin, resolve), 'Items');
+    const rows = (items?.children ?? []).filter((entry) => {
+      const target = resolve(entry);
+      if (!target) return true;
+      if (target.tag !== 'BinProjectItem') return wanted.has(idOf(target));
+      return seen.has(target) || prune(target);
+    });
+    if (items && rows.length < items.children.length) {
+      lists.push([items, rows]);
+      for (const entry of items.children) if (!rows.includes(entry)) dropped.add(entry);
+    }
+    return rows.length > 0;
+  }
+  prune(root);
+
+  const kept = new Set(project.children.filter(({ attrs }) => !attrs.ObjectID && !attrs.ObjectUID));
+  const nodes = [...kept];
+  for (const node of nodes) {
+    if (dropped.has(node)) continue;
+    const target = node.attrs.ObjectRef || node.attrs.ObjectURef ? resolve(node) : null;
+    if (target && !kept.has(target)) {
+      kept.add(target);
+      nodes.push(target);
+    }
+    for (const entry of node.children) nodes.push(entry);
+  }
+
+  const patches = [];
+  const reached = new Set(nodes);
+  for (const [items, rows] of lists) {
+    if (reached.has(items)) patches.push({ start: items.offset, end: items.after, text: itemList(rows, newline) });
+  }
+  for (const [index, node] of project.children.entries()) {
+    if (!kept.has(node)) patches.push({ start: project.children[index - 1]?.after ?? node.offset, end: node.after, text: '' });
+  }
+  // Premiere writes shared binary data once and repeats only its hash. Data that left with an unused item moves to the next user.
+  const removed = new Map();
+  const present = new Set();
+  const waiting = [];
+  (function visit(list, gone) {
+    for (const node of list) {
+      const hash = node.attrs.BinaryHash;
+      const away = gone || (list === project.children && !kept.has(node));
+      if (hash && node.text.trim()) away ? removed.set(hash, node) : present.add(hash);
+      else if (hash && !away) waiting.push(node);
+      visit(node.children, away);
+    }
+  })(project.children, false);
+  for (const node of waiting) {
+    const { BinaryHash: hash } = node.attrs;
+    if (present.has(hash) || !removed.has(hash)) continue;
+    present.add(hash);
+    const holder = removed.get(hash);
+    const open = xml.slice(node.offset, node.start ?? node.after).replace(/\s*\/?>$/, '>');
+    patches.push({ start: node.offset, end: node.after, text: open + xml.slice(holder.start, holder.end) + '</' + node.tag + '>' });
+  }
+  return patched(xml, patches);
+}
+
+function patched(xml, patches) {
+  let start = 0;
+  const output = [];
+  for (const patch of patches.sort((a, b) => a.start - b.start)) {
+    output.push(xml.slice(start, patch.start), patch.text);
+    start = patch.end;
+  }
+  output.push(xml.slice(start));
+  return output.join('');
 }
 
 function typeBinPatches(project, patches, newline, chosenSequences) {
@@ -319,13 +400,8 @@ function typeBinPatches(project, patches, newline, chosenSequences) {
     if (container !== rootContainer && project.children.includes(container)) replace(container, '');
   }
 
-  const itemList = (rows) => [
-    '<Items Version="1">',
-    ...rows.map(({ attrs: { Index, ...attrs } }, index) => `\t\t\t\t<Item${xmlAttrs({ Index: String(index), ...attrs })}/>`),
-    '\t\t\t</Items>',
-  ].join(newline);
   const binRows = (list) => list.map(({ uid }) => ({ attrs: { ObjectURef: uid } }));
-  const newRootItems = itemList(binRows(targets));
+  const newRootItems = itemList(binRows(targets), newline);
   const oldItems = child(rootContainer, 'Items');
   if (oldItems) replace(oldItems, newRootItems);
   else if (targets.length) {
@@ -353,7 +429,7 @@ function typeBinPatches(project, patches, newline, chosenSequences) {
     `\t\t\t<Name>${name}</Name>`,
     '\t\t</ProjectItem>',
     '\t\t<ProjectItemContainer Version="1">',
-    '\t\t\t' + itemList([...binRows(inner), ...entries]),
+    '\t\t\t' + itemList([...binRows(inner), ...entries], newline),
     '\t\t</ProjectItemContainer>',
     '\t</BinProjectItem>' + newline,
   ].join(newline)).join('');

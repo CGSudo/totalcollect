@@ -211,12 +211,14 @@ export function inventoryReader({ fs, paths, platform, fontLocations, withinWork
     }
 
     function localCandidates(path, owner, hints, originalOwner) {
-      const locations = [...hints];
+      // Premiere can keep a dead first address beside a working one, often on a network drive.
+      const elsewhere = hints.filter((hint) => windowsPath.test(hint) || isAbsolute(hint));
+      const locations = hints.filter((hint) => !elsewhere.includes(hint));
       const dialect = windowsPath.test(path) ? win32 : posix;
       if (originalOwner && dialect.isAbsolute(originalOwner) && dialect.isAbsolute(path)) {
         locations.push(dialect.relative(dialect.dirname(originalOwner), path));
       }
-      locations.push(path);
+      locations.push(path, ...elsewhere);
       const candidates = [];
       for (const location of locations) {
         try {
@@ -229,7 +231,8 @@ export function inventoryReader({ fs, paths, platform, fontLocations, withinWork
       return [...new Set(candidates)];
     }
 
-    const relativeHints = (fields) => fields?.RelativePath?.map(decodeRelativePath);
+    const relativeHints = (fields) => [...(fields?.RelativePath ?? []).map(decodeRelativePath),
+      ...(fields?.ActualMediaFilePath ?? []), ...(fields?.FilePath ?? [])].filter((path) => path && !/^\d+$/.test(path));
 
     async function follow(path, owner, { hints = [], originalOwner, root = false } = {}) {
       const candidates = localCandidates(path, owner, hints, originalOwner);

@@ -30,7 +30,7 @@ fn main() {
             .set("ProductName", "TotalCollect")
             .set("FileDescription", "TotalCollect Setup")
             .set("CompanyName", "CG Sudo")
-            .set("LegalCopyright", "CG Sudo. Apache-2.0 licence.")
+            .set("LegalCopyright", "Copyright (c) 2026 CG Sudo. All rights reserved.")
             .compile()
             .unwrap();
     }

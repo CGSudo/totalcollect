@@ -56,7 +56,7 @@ export function packageReadme({ source, projectFile, started, plan, copies, font
   list('Adobe Fonts to activate', fonts.filter(({ status }) => status?.startsWith('Activate via Adobe Fonts'))
     .map(({ postScriptName, family, name }) => postScriptName ?? family ?? name).filter(Boolean));
   list('Missing, offline or affected items', [
-    ...plan.warnings.filter((warning) => /^(?:missing|offline|unavailable|unscanned After Effects)/i.test(warning)),
+    ...plan.warnings.filter((warning) => /^(?:missing|offline|unavailable|not needed|unscanned After Effects)/i.test(warning)),
     ...failures.map(({ path, error }) => path + ' — ' + error),
   ]);
   lines.push('', 'How to open',

@@ -1,6 +1,6 @@
 # TotalCollect for Premiere Pro
 
-> Free, open-source panel for Premiere Pro that copies a project and every file it uses into one folder, including linked After Effects projects and their footage, then reconnects and checks every link. Windows. Mac is planned. Made by CG Sudo. Apache-2.0. Not affiliated with or endorsed by Adobe.
+> Free panel for Premiere Pro that copies a project and every file it uses into one folder, including linked After Effects projects and their footage, then reconnects and checks every link. Windows. Mac is planned. Made by CG Sudo. Apache-2.0. Not affiliated with or endorsed by Adobe.
 
 Needs Premiere Pro 25.6 or newer and the Creative Cloud app. Originals are never changed. Copies for Premiere 2024, 2025 and 2026 are best effort. Adobe Fonts are listed, not copied.
 

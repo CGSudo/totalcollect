@@ -21,12 +21,29 @@ pub fn collected_base(base: &str, in_place: bool) -> String {
     }
 }
 
+/// A link left at its original: comparison key, original path, and whether it is spare (missing, and never seen or heard).
+pub type LeftOut = (String, String, bool);
+
 pub fn left_out_links(
     inventory: &Value,
     options: &Options,
     plan: &Plan,
-) -> Result<Vec<(String, String)>, String> {
+) -> Result<Vec<LeftOut>, String> {
+    let spares = plan
+        .relink_map
+        .premiere
+        .iter()
+        .filter(|entry| entry["spare"] == true)
+        .map(|entry| {
+            let old = strv(&entry["oldPath"]);
+            (
+                media_path_key(old, strv(&inventory["input"])),
+                old.to_owned(),
+                true,
+            )
+        });
     if !options.used_only
+        && !options.clean
         && options.sequences.is_empty()
         && !options.skip_muted
         && !options.skip_disabled
@@ -34,7 +51,7 @@ pub fn left_out_links(
         && !options.outside_only
         && options.proxy_mode == "both"
     {
-        return Ok(Vec::new());
+        return Ok(spares.collect());
     }
     let links = |plan: &Plan| {
         let sources: HashMap<_, _> = plan
@@ -71,6 +88,7 @@ pub fn left_out_links(
         inventory,
         &Options {
             used_only: false,
+            clean: false,
             sequences: Vec::new(),
             skip_muted: false,
             skip_disabled: false,
@@ -84,6 +102,8 @@ pub fn left_out_links(
     Ok(links(&full)
         .into_iter()
         .filter(|(key, _)| !kept.contains(key))
+        .map(|(key, path)| (key, path, false))
+        .chain(spares)
         .collect())
 }
 
@@ -176,6 +196,9 @@ impl<'a> Targets<'a> {
         links: &mut HashMap<String, String>,
         windows: bool,
     ) -> Result<Option<String>, String> {
+        if entry["spare"] == true {
+            return Ok(None);
+        }
         let old = strv(&entry["oldPath"]);
         let new = strv(&entry["newPath"]);
         let path = self.io.path(new);
@@ -242,7 +265,7 @@ pub fn rewrite_collection(request: Request<'_>, copied: &mut Results) -> Result<
 pub fn rewrite_collection_with_left_out(
     request: Request<'_>,
     copied: &mut Results,
-    left_out: &[(String, String)],
+    left_out: &[LeftOut],
 ) -> Result<Rewrite, String> {
     let Request {
         source,
@@ -365,7 +388,10 @@ pub fn rewrite_collection_with_left_out(
             ));
         }
     }
-    let mut links: HashMap<_, _> = left_out.iter().cloned().collect();
+    let mut links: HashMap<_, _> = left_out
+        .iter()
+        .map(|(key, path, _)| (key.clone(), path.clone()))
+        .collect();
     for &(dest, src, _) in &targets.files {
         if let Some(src) = src {
             links.insert(media_path_key(src, source), io.path(dest));
@@ -375,8 +401,12 @@ pub fn rewrite_collection_with_left_out(
         targets.link(entry, source, &mut links, false)?;
     }
     let target = io.path(project_file);
+    let cleaned = match &plan.keep {
+        Some(keep) => Some(prproj::clean_prproj(xml, keep)?),
+        None => None,
+    };
     let result = prproj::rewrite_prproj_with_sequences(
-        xml,
+        cleaned.as_deref().unwrap_or(xml),
         &target,
         rebin_by_type,
         plan.chosen_sequences.as_deref(),
@@ -421,7 +451,7 @@ pub fn rewrite_collection_with_left_out(
         relinked: result
             .linked
             .into_iter()
-            .filter(|path| !left_out.iter().any(|(_, original)| original == path))
+            .filter(|path| !left_out.iter().any(|(_, original, _)| original == path))
             .collect(),
         warnings,
         failures: targets.failures,

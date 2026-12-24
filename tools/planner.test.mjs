@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { planCollect } from '../src/core/planner.js';
+import { leftOutLinks } from '../src/core/relink.js';
 import { pointerHtml } from '../src/core/pointer.js';
 
 const clip = (mediaPath, binPath, extras = {}) => ({ id: mediaPath, binPath, kind: 'footage',
@@ -198,10 +199,30 @@ test('missing and offline media warn, along with unsupported project hints', () 
   data.premiere.isProduction = true;
   data.premiere.isTeamProject = true;
   const plan = planCollect(data);
-  // A stale Premiere offline flag still warns, but a file present on disk is collected.
+  // A stale Premiere offline flag is no warning when the file is on disk and gets collected.
   assert.deepEqual(plan.copies.map(({ src }) => src), ['D:/offline.mov']);
   assert.deepEqual(plan.warnings, ['Productions project hint', 'Team Project hint',
-    'missing: D:/missing.mov', 'offline: D:/offline.mov']);
+    'missing: D:/missing.mov']);
+});
+
+test('a missing file that no sequence shows or plays is not needed, a used one still is', () => {
+  const data = inventory([
+    clip('D:/used.mov', [], { id: 'used', file: { exists: false } }),
+    clip('D:/muted.wav', [], { id: 'muted', file: { exists: false } }),
+    clip('D:/unused.mov', [], { id: 'unused', file: { exists: false } }),
+    clip('D:/here.mov', [], { id: 'here' })]);
+  data.premiere.sequences = [{ id: 'cut', name: 'Cut', main: true, uses: [
+    { itemId: 'used', trackItemId: 1, trackType: 'video', trackIndex: 0 },
+    { itemId: 'muted', trackItemId: 2, trackType: 'audio', trackIndex: 0, muted: true }] }];
+  const plan = planCollect(data);
+  assert.deepEqual(plan.warnings, ['missing: D:/used.mov', 'not needed: D:/muted.wav', 'not needed: D:/unused.mov']);
+  assert.deepEqual(plan.relinkMap.premiere.map(({ itemId, spare }) => [itemId, spare]),
+    [['used', undefined], ['muted', true], ['unused', true], ['here', undefined]]);
+  assert.deepEqual(leftOutLinks(data, {}, plan).map(([, path]) => path), ['D:/muted.wav', 'D:/unused.mov']);
+  assert.equal(plan.keep, undefined);
+  const clean = planCollect(data, { clean: true });
+  assert.deepEqual(clean.copies, []);
+  assert.deepEqual(clean.keep, ['used', 'muted']);
 });
 
 test('pointer HTML escapes text and encodes relative URL segments', () => {

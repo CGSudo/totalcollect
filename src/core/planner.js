@@ -104,7 +104,7 @@ function relativeTarget(at, target) {
 }
 
 export function planCollect(inventory, options = {}) {
-  const { structure = 'bins', usedOnly, sequences, skipMuted, skipDisabled, usedAnglesOnly,
+  const { structure = 'bins', usedOnly, clean, sequences, skipMuted, skipDisabled, usedAnglesOnly,
     outsideProjectOnly, inPlace, proxyMode = 'both', nameAfterPanel = false, reservedNames = [] } = options;
   if (!['bins', 'flat', 'disk', 'type'].includes(structure)) throw new Error('Invalid collection structure: ' + structure);
   const { input, premiere, afterEffects = [], files = [] } = inventory;
@@ -143,71 +143,90 @@ export function planCollect(inventory, options = {}) {
   const usedSequences = new Set();
   let chosenSequences;
   const trackKey = ({ sequenceId, trackType, trackIndex }) => JSON.stringify([sequenceId, trackType, trackIndex]);
-  if (usedOnly || sequences?.length || skipMuted || skipDisabled || usedAnglesOnly) {
-    const graph = premiere?.sequences;
+  let keep;
+  let played;
+  const graph = premiere?.sequences;
+  const graphById = new Map(graph?.map((sequence) => [sequence.id, sequence]));
+  const bySequenceId = new Map(panelItems.filter((item) => item.sequenceId !== undefined)
+    .map((item) => [item.sequenceId, item.id]));
+  function reach(roots, rules, found = { items: new Set(), trackItems: new Set(), tracks: new Set(), sequences: new Set() }) {
+    const pending = roots.map((sequence) => [sequence, undefined]);
+    const visited = new Set();
+    while (pending.length) {
+      const [sequence, angle] = pending.pop();
+      const state = JSON.stringify([sequence.id, angle]);
+      if (visited.has(state)) continue;
+      visited.add(state);
+      found.sequences.add(sequence.id);
+      if (bySequenceId.has(sequence.id)) found.items.add(bySequenceId.get(sequence.id));
+      for (const use of sequence.uses) {
+        if ((rules.skipMuted && use.muted) || (rules.skipDisabled && use.disabled)
+          || (angle !== undefined && use.trackType === 'video' && use.trackIndex !== undefined && use.trackIndex !== angle)) continue;
+        found.items.add(use.itemId);
+        found.trackItems.add(use.trackItemId);
+        found.tracks.add(trackKey({ ...use, sequenceId: sequence.id }));
+        const nested = graphById.get(use.sequenceId ?? itemById.get(use.itemId)?.sequenceId);
+        if (!nested) continue;
+        // Multicam audio can come from a separate mix or angle. Keep audio and only prune video tracks.
+        if (rules.usedAnglesOnly && nested.multicam && use.trackType === 'audio' && nested.uses.some((entry) => entry.trackType === 'audio')) {
+          pending.push([nested, null]);
+        } else {
+          const mapped = rules.usedAnglesOnly && nested.multicam && Number.isInteger(use.angle)
+            && (nested.tracks ?? nested.uses).some((track) => track.trackType === 'video' && track.trackIndex === use.angle);
+          if (rules.usedAnglesOnly && nested.multicam && !mapped) warnings.add('Multicam angle unresolved; kept all angles: ' + nested.name);
+          pending.push([nested, mapped ? use.angle : undefined]);
+        }
+      }
+    }
+    return found;
+  }
+  const mains = (graph ?? []).filter(({ main }) => main);
+  let roots = mains.length ? mains : graph ?? [];
+  const cleaning = clean && roots.length > 0;
+  if (clean && !cleaning) warnings.add('Nothing was cleaned up because this project has no sequences.');
+  if (usedOnly || cleaning || sequences?.length || skipMuted || skipDisabled || usedAnglesOnly) {
     if (!graph) {
       const usage = premiere?.sequenceUsage;
       if (usage && !skipMuted && !skipDisabled && !usedAnglesOnly) {
         used = new Set((sequences ?? Object.keys(usage)).flatMap((name) => usage[name] ?? []));
       } else warnings.add('Premiere timeline graph unavailable. Media selection was kept unfiltered.');
     } else {
-      used = new Set();
-      const graphById = new Map(graph.map((sequence) => [sequence.id, sequence]));
-      const bySequenceId = new Map(panelItems.filter((item) => item.sequenceId !== undefined)
-        .map((item) => [item.sequenceId, item.id]));
-      const pending = [];
       if (sequences?.length) {
         chosenSequences = [];
+        roots = [];
         for (const selected of sequences) {
           const exact = graphById.get(selected) ?? graphById.get(itemById.get(selected)?.sequenceId);
           const matches = exact ? [exact] : graph.filter(({ name }) => name === selected);
           if (!matches.length) warnings.add('Unknown sequence: ' + selected);
           if (matches.length > 1) warnings.add('Sequence name matched multiple IDs: ' + selected);
           for (const match of matches) {
-            pending.push([match, undefined]);
+            roots.push(match);
             if (!chosenSequences.includes(match.id)) chosenSequences.push(match.id);
           }
         }
-      } else {
-        const roots = graph.filter(({ main }) => main);
-        for (const sequence of roots.length ? roots : graph) pending.push([sequence, undefined]);
       }
-      const visited = new Set();
-      while (pending.length) {
-        const [sequence, angle] = pending.pop();
-        const state = JSON.stringify([sequence.id, angle]);
-        if (visited.has(state)) continue;
-        visited.add(state);
-        usedSequences.add(sequence.id);
-        if (bySequenceId.has(sequence.id)) used.add(bySequenceId.get(sequence.id));
-        for (const use of sequence.uses) {
-          if ((skipMuted && use.muted) || (skipDisabled && use.disabled)
-            || (angle !== undefined && use.trackType === 'video' && use.trackIndex !== undefined && use.trackIndex !== angle)) continue;
-          used.add(use.itemId);
-          usedTrackItems.add(use.trackItemId);
-          usedTracks.add(trackKey({ ...use, sequenceId: sequence.id }));
-          const nested = graphById.get(use.sequenceId ?? itemById.get(use.itemId)?.sequenceId);
-          if (!nested) continue;
-          // Multicam audio can come from a separate mix or angle. Keep audio and only prune video tracks.
-          if (usedAnglesOnly && nested.multicam && use.trackType === 'audio' && nested.uses.some((entry) => entry.trackType === 'audio')) {
-            pending.push([nested, null]);
-          } else {
-            const mapped = usedAnglesOnly && nested.multicam && Number.isInteger(use.angle)
-              && (nested.tracks ?? nested.uses).some((track) => track.trackType === 'video' && track.trackIndex === use.angle);
-            if (usedAnglesOnly && nested.multicam && !mapped) warnings.add('Multicam angle unresolved; kept all angles: ' + nested.name);
-            pending.push([nested, mapped ? use.angle : undefined]);
-          }
-        }
-      }
+      used = new Set();
+      reach(roots, { skipMuted, skipDisabled, usedAnglesOnly },
+        { items: used, trackItems: usedTrackItems, tracks: usedTracks, sequences: usedSequences });
+      if (cleaning && roots.length) keep = [...reach(roots, {}).items];
     }
+  }
+  // Only what someone sees or hears has to be there. A missing file on a muted track is no reason to fail.
+  if (roots.length) {
+    const items = reach(roots, { skipMuted: true, skipDisabled: true }).items;
+    played = new Set([...itemById.values()].filter(({ id }) => items.has(id))
+      .flatMap((item) => [item, ...(item.additionalMedia ?? []), { mediaPath: item.proxyPath, file: item.proxyFile }])
+      .map(({ mediaPath, file }) => file?.path ?? mediaPath).filter(Boolean).map(key));
   }
   const roles = sequenceRoles(premiere?.sequences, chosenSequences);
   const rebinPlan = structure === 'type' ? planTypeBins(premiere ?? {}, chosenSequences) : [];
 
   function candidate(entry, details, owner) {
     const oldPath = entry.fullpath ?? entry.mediaPath;
-    if (details.offline) warnings.add('offline: ' + (oldPath ?? details.name));
-    if (!oldPath) return null;
+    if (!oldPath) {
+      if (details.offline) warnings.add('offline: ' + details.name);
+      return null;
+    }
     const base = owner ? parentPath(owner.path) : projectDir;
     const rawSource = entry.file?.path ?? oldPath;
     const source = windows.test(rawSource) || rawSource.startsWith('/') ? rawSource : pathString(absolute(rawSource, base));
@@ -218,13 +237,13 @@ export function planCollect(inventory, options = {}) {
     const src = frameTarget ? parentPath(source) : source;
     let unavailable;
     if (file.exists === false || file.exists === null || (file.typeMismatch && !folderTarget && !frameTarget)) {
-      const reason = file.exists === false ? 'missing' : file.typeMismatch ? 'wrong target type' : 'unavailable';
-      warnings.add(reason + ': ' + source);
-      unavailable = reason;
+      unavailable = file.exists === false ? 'missing' : file.typeMismatch ? 'wrong target type' : 'unavailable';
     }
     // Premiere's saved offline flag can be stale (e.g. Dynamic Link comps); a file found on disk is still collected.
     if (details.offline && file.exists !== true) unavailable ??= 'offline';
-    return { ...details, oldPath, src, frame: frameTarget ? basename(source) : null,
+    const spare = Boolean(unavailable && played && details.itemId !== undefined && details.role !== 'unassigned' && !played.has(key(source)));
+    if (unavailable) warnings.add((spare ? 'not needed: ' : unavailable + ': ') + source);
+    return { ...details, oldPath, spare, src, frame: frameTarget ? basename(source) : null,
       unavailable, isFolder: Boolean(folderTarget || frameTarget), size: frameTarget ? 0 : file.size ?? 0 };
   }
 
@@ -328,7 +347,7 @@ export function planCollect(inventory, options = {}) {
       dest = place(record, folder, { itemId, binPath, role, oldPath }, binPath);
       relinkMap.premiere.push({
         itemId, oldPath, newPath: relinkPath(record, dest), ...(role === 'media' ? {} : { role }),
-        ...(record.unavailable ? { unavailable: record.unavailable } : {}),
+        ...(record.unavailable ? { unavailable: record.unavailable } : {}), ...(record.spare ? { spare: true } : {}),
       });
     }
     if (aep) pending.push({ aep, folder, dest });
@@ -403,5 +422,5 @@ export function planCollect(inventory, options = {}) {
   const totals = { copies: copies.length, pointers: pointers.length, folders: copies.filter((copy) => copy.isFolder).length,
     bytes: copies.reduce((sum, copy) => sum + copy.size, 0) };
   return { copies, pointers, warnings: [...warnings], totals, relinkMap, rebinPlan, copyGroups,
-    ...(chosenSequences ? { chosenSequences } : {}) };
+    ...(chosenSequences ? { chosenSequences } : {}), ...(keep ? { keep } : {}) };
 }

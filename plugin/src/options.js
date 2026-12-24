@@ -17,6 +17,8 @@ export const switches = {
     on: 'Camera metadata and XMP notes stay with their clips.', off: 'Only the clips are copied.' },
   downgrade: { label: 'Also save for an older version', help: 'Adds a second Premiere project, and second After Effects projects, marked for an older release. The normal ones are always made too.',
     on: 'You get both: the current project and an older copy.', off: 'Only people with your version of Premiere or newer can open the package.' },
+  clean: { label: 'Clean up unused items', help: 'Removes clips, bins and sequences you don’t use from the packaged project. Your own project is never changed.',
+    on: 'The package holds only what your ticked sequences use.', off: 'The packaged project keeps everything in your Project panel.' },
   usedOnly: { label: 'Only media used in sequences', help: 'Leaves out Project panel items that no sequence uses.',
     on: 'Copies only ' + uses + '.', off: 'Copies everything in the Project panel, used or not.' },
   skipMuted: { label: 'Skip muted tracks', help: 'Leaves out clips that sit only on muted tracks.',
@@ -57,6 +59,7 @@ export function availability(id, { choice, overview, partial }) {
   const free = (why) => ({ on: choice[id], fixed: false, why, now: (choice[id] ? 'On now. ' + whenOn : 'Off now. ' + whenOff) });
   const fixed = (on, why) => ({ on, fixed: true, why, now: why + ' ' + (on ? whenOn : '') });
   if (id === 'usedOnly') {
+    if (choice.clean) return fixed(true, 'On because “' + switches.clean.label + '” is on.');
     if (partial) return fixed(true, 'On because you chose specific sequences.');
     const cause = ['skipMuted', 'skipDisabled'].find((other) => choice[other])
       ?? (choice.usedAnglesOnly && overview?.multicam ? 'usedAnglesOnly' : undefined);
@@ -87,7 +90,7 @@ export function folderPreview({ choice, overview, active, partial }) {
       if (name === 'Main Sequences' && chosen) {
         add(name, chosen + ' chosen');
         const others = overview.sequences.filter(({ id, main }) => main && !active.sequences.includes(id)).length;
-        if (others) add('Other Sequences', others + ' not chosen');
+        if (others && !active.clean) add('Other Sequences', others + ' not chosen');
       } else {
         add(name, list.length ? list.sort(([a], [b]) => (a < b ? -1 : 1)).map(([format, count]) => format + (partial ? '' : ' ' + count)).join(' · ')
           : counts[name] ? String(counts[name]) : '');
@@ -114,5 +117,10 @@ export function progressShare({ phase, done = 0, total = 0, bytesDone, bytesTota
 }
 
 // Advice for before a run says nothing useful once every link has been checked.
-export const helpfulNotes = (warnings) => [...new Set(warnings)].filter((text) =>
-  !/^(?:Check that cloud placeholders|After Effects projects are packaged as last saved|Destination free space is unavailable)/.test(text));
+export const helpfulNotes = (warnings) => {
+  const spare = [...new Set(warnings)].filter((text) => text.startsWith('not needed: ')).map((text) => text.split(/[\\/]/).pop());
+  const names = spare.slice(0, 3).join(', ') + (spare.length > 3 ? ' and ' + (spare.length - 3) + ' more' : '');
+  return [...otherNotes(warnings), ...(spare.length ? ['Not found, but nothing in your edit shows or plays it: ' + names] : [])];
+};
+const otherNotes = (warnings) => [...new Set(warnings)].filter((text) =>
+  !/^(?:not needed: |Check that cloud placeholders|After Effects projects are packaged as last saved|Destination free space is unavailable)/.test(text));

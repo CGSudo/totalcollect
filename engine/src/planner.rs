@@ -16,6 +16,7 @@ pub struct Options {
     pub in_place: bool,
     pub outside_only: bool,
     pub used_only: bool,
+    pub clean: bool,
     pub sequences: Vec<String>,
     pub skip_muted: bool,
     pub skip_disabled: bool,
@@ -39,6 +40,7 @@ impl Default for Options {
             in_place: false,
             outside_only: false,
             used_only: false,
+            clean: false,
             sequences: Vec::new(),
             skip_muted: false,
             skip_disabled: false,
@@ -102,6 +104,8 @@ pub struct Plan {
     pub copy_groups: Map<String, Value>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub chosen_sequences: Option<Vec<Value>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub keep: Option<Vec<Value>>,
 }
 
 fn basename(path: &str) -> &str {
@@ -294,100 +298,44 @@ struct Selection {
     tracks: HashSet<String>,
     sequences: HashSet<String>,
     chosen_sequences: Option<Vec<Value>>,
+    keep: Option<Vec<Value>>,
+    played: Option<HashSet<String>>,
 }
 
-fn selection(premiere: &Value, options: &Options, warnings: &mut Warnings) -> Selection {
-    let mut state = Selection::default();
-    if !(options.used_only
-        || !options.sequences.is_empty()
-        || options.skip_muted
-        || options.skip_disabled
-        || options.used_angles_only)
-    {
-        return state;
-    }
-    let graph = &premiere["sequences"];
-    if !graph.is_array() {
-        if let Some(usage) = premiere["sequenceUsage"]
-            .as_object()
-            .filter(|_| !options.skip_muted && !options.skip_disabled && !options.used_angles_only)
-        {
-            let names = if options.sequences.is_empty() {
-                usage.keys().cloned().collect()
-            } else {
-                options.sequences.clone()
-            };
-            state.used = Some(
-                names
-                    .iter()
-                    .filter_map(|name| usage.get(name))
-                    .flat_map(arr)
-                    .map(id)
-                    .collect(),
-            );
-        } else {
-            warnings
-                .add("Premiere timeline graph unavailable. Media selection was kept unfiltered.");
+#[derive(Clone, Copy, Default)]
+struct Rules {
+    skip_muted: bool,
+    skip_disabled: bool,
+    used_angles_only: bool,
+}
+
+struct Graph<'a> {
+    by_id: HashMap<String, &'a Value>,
+    items: HashMap<String, &'a Value>,
+    panel_sequence: HashMap<String, &'a Value>,
+}
+
+#[derive(Default)]
+struct Reached {
+    items: HashSet<String>,
+    order: Vec<Value>,
+    track_items: HashSet<String>,
+    tracks: HashSet<String>,
+    sequences: HashSet<String>,
+}
+
+impl Reached {
+    fn item(&mut self, value: &Value) {
+        if self.items.insert(id(value)) {
+            self.order.push(value.clone());
         }
-        return state;
     }
-    let graph = arr(graph);
-    let by_id: HashMap<_, _> = graph.iter().map(|v| (id(&v["id"]), v)).collect();
-    let items: HashMap<_, _> = arr(&premiere["items"])
-        .iter()
-        .chain(arr(&premiere["timelineItems"]))
-        .map(|v| (id(&v["id"]), v))
-        .collect();
-    let panel_sequence: HashMap<_, _> = arr(&premiere["items"])
-        .iter()
-        .filter(|v| v.get("sequenceId").is_some())
-        .map(|v| (id(&v["sequenceId"]), id(&v["id"])))
-        .collect();
-    let mut pending = Vec::new();
-    if !options.sequences.is_empty() {
-        let chosen = state.chosen_sequences.insert(Vec::new());
-        for selected in &options.sequences {
-            let key = id(&json!(selected));
-            let exact = by_id.get(&key).copied().or_else(|| {
-                let item = items.get(&key)?;
-                by_id.get(&id(&item["sequenceId"])).copied()
-            });
-            let matches: Vec<_> = exact.map_or_else(
-                || {
-                    graph
-                        .iter()
-                        .filter(|v| v["name"] == selected.as_str())
-                        .collect()
-                },
-                |v| vec![v],
-            );
-            if matches.is_empty() {
-                warnings.add(format!("Unknown sequence: {selected}"));
-            }
-            if matches.len() > 1 {
-                warnings.add(format!("Sequence name matched multiple IDs: {selected}"));
-            }
-            for sequence in matches {
-                pending.push((sequence, None));
-                if !chosen.contains(&sequence["id"]) {
-                    chosen.push(sequence["id"].clone());
-                }
-            }
-        }
-    } else {
-        let roots: Vec<_> = graph.iter().filter(|v| truth(&v["main"])).collect();
-        pending.extend(
-            if roots.is_empty() {
-                graph.iter().collect()
-            } else {
-                roots
-            }
-            .into_iter()
-            .map(|v| (v, None)),
-        );
-    }
+}
+
+fn reach(graph: &Graph<'_>, roots: &[&Value], rules: Rules, warnings: &mut Warnings) -> Reached {
     let mut visited = HashSet::new();
-    let mut used = HashSet::new();
+    let mut found = Reached::default();
+    let mut pending: Vec<_> = roots.iter().map(|&v| (v, None)).collect();
     while let Some((sequence, angle)) = pending.pop() {
         let sequence_id = id(&sequence["id"]);
         // JSON.stringify uses null for either an absent angle or the audio-only sentinel.
@@ -395,13 +343,13 @@ fn selection(premiere: &Value, options: &Options, warnings: &mut Warnings) -> Se
         if !visited.insert((sequence_id.clone(), visit_angle)) {
             continue;
         }
-        state.sequences.insert(sequence_id.clone());
-        if let Some(item) = panel_sequence.get(&sequence_id) {
-            used.insert(item.clone());
+        found.sequences.insert(sequence_id.clone());
+        if let Some(item) = graph.panel_sequence.get(&sequence_id) {
+            found.item(item);
         }
         for usage in arr(&sequence["uses"]) {
-            if (options.skip_muted && truth(&usage["muted"]))
-                || (options.skip_disabled && truth(&usage["disabled"]))
+            if (rules.skip_muted && truth(&usage["muted"]))
+                || (rules.skip_disabled && truth(&usage["disabled"]))
                 || (angle.is_some()
                     && usage["trackType"] == "video"
                     && usage.get("trackIndex").is_some()
@@ -410,17 +358,17 @@ fn selection(premiere: &Value, options: &Options, warnings: &mut Warnings) -> Se
                 continue;
             }
             let item = id(&usage["itemId"]);
-            used.insert(item.clone());
-            state.track_items.insert(id(&usage["trackItemId"]));
-            state.tracks.insert(track_key(&sequence["id"], usage));
+            found.item(&usage["itemId"]);
+            found.track_items.insert(id(&usage["trackItemId"]));
+            found.tracks.insert(track_key(&sequence["id"], usage));
             let nested_id = usage
                 .get("sequenceId")
                 .filter(|v| !v.is_null())
-                .or_else(|| items.get(&item).and_then(|v| v.get("sequenceId")));
-            let Some(nested) = nested_id.and_then(|v| by_id.get(&id(v)).copied()) else {
+                .or_else(|| graph.items.get(&item).and_then(|v| v.get("sequenceId")));
+            let Some(nested) = nested_id.and_then(|v| graph.by_id.get(&id(v)).copied()) else {
                 continue;
             };
-            let multicam = options.used_angles_only && truth(&nested["multicam"]);
+            let multicam = rules.used_angles_only && truth(&nested["multicam"]);
             if multicam
                 && usage["trackType"] == "audio"
                 && arr(&nested["uses"])
@@ -452,11 +400,130 @@ fn selection(premiere: &Value, options: &Options, warnings: &mut Warnings) -> Se
             }
         }
     }
-    state.used = Some(used);
+    found
+}
+
+fn selection(premiere: &Value, options: &Options, warnings: &mut Warnings) -> Selection {
+    let mut state = Selection::default();
+    let sequences = &premiere["sequences"];
+    let list = arr(sequences);
+    let graph = Graph {
+        by_id: list.iter().map(|v| (id(&v["id"]), v)).collect(),
+        items: arr(&premiere["items"])
+            .iter()
+            .chain(arr(&premiere["timelineItems"]))
+            .map(|v| (id(&v["id"]), v))
+            .collect(),
+        panel_sequence: arr(&premiere["items"])
+            .iter()
+            .filter(|v| v.get("sequenceId").is_some())
+            .map(|v| (id(&v["sequenceId"]), &v["id"]))
+            .collect(),
+    };
+    let mut roots: Vec<_> = list.iter().filter(|v| truth(&v["main"])).collect();
+    if roots.is_empty() {
+        roots = list.iter().collect();
+    }
+    let cleaning = options.clean && !roots.is_empty();
+    if options.clean && !cleaning {
+        warnings.add("Nothing was cleaned up because this project has no sequences.");
+    }
+    if !(options.used_only
+        || cleaning
+        || !options.sequences.is_empty()
+        || options.skip_muted
+        || options.skip_disabled
+        || options.used_angles_only)
+    {
+        play(&mut state, &graph, &roots, warnings);
+        return state;
+    }
+    if !sequences.is_array() {
+        if let Some(usage) = premiere["sequenceUsage"]
+            .as_object()
+            .filter(|_| !options.skip_muted && !options.skip_disabled && !options.used_angles_only)
+        {
+            let names = if options.sequences.is_empty() {
+                usage.keys().cloned().collect()
+            } else {
+                options.sequences.clone()
+            };
+            state.used = Some(
+                names
+                    .iter()
+                    .filter_map(|name| usage.get(name))
+                    .flat_map(arr)
+                    .map(id)
+                    .collect(),
+            );
+        } else {
+            warnings
+                .add("Premiere timeline graph unavailable. Media selection was kept unfiltered.");
+        }
+        return state;
+    }
+    if !options.sequences.is_empty() {
+        roots.clear();
+        let chosen = state.chosen_sequences.insert(Vec::new());
+        for selected in &options.sequences {
+            let key = id(&json!(selected));
+            let exact = graph.by_id.get(&key).copied().or_else(|| {
+                let item = graph.items.get(&key)?;
+                graph.by_id.get(&id(&item["sequenceId"])).copied()
+            });
+            let matches: Vec<_> = exact.map_or_else(
+                || {
+                    list.iter()
+                        .filter(|v| v["name"] == selected.as_str())
+                        .collect()
+                },
+                |v| vec![v],
+            );
+            if matches.is_empty() {
+                warnings.add(format!("Unknown sequence: {selected}"));
+            }
+            if matches.len() > 1 {
+                warnings.add(format!("Sequence name matched multiple IDs: {selected}"));
+            }
+            for sequence in matches {
+                roots.push(sequence);
+                if !chosen.contains(&sequence["id"]) {
+                    chosen.push(sequence["id"].clone());
+                }
+            }
+        }
+    }
+    let rules = Rules {
+        skip_muted: options.skip_muted,
+        skip_disabled: options.skip_disabled,
+        used_angles_only: options.used_angles_only,
+    };
+    let found = reach(&graph, &roots, rules, warnings);
+    state.used = Some(found.items);
+    state.track_items = found.track_items;
+    state.tracks = found.tracks;
+    state.sequences = found.sequences;
+    if cleaning && !roots.is_empty() {
+        state.keep = Some(reach(&graph, &roots, Rules::default(), warnings).order);
+    }
+    play(&mut state, &graph, &roots, warnings);
     state
 }
 
+// Only what someone sees or hears has to be there. A missing file on a muted track is no reason to fail.
+fn play(state: &mut Selection, graph: &Graph<'_>, roots: &[&Value], warnings: &mut Warnings) {
+    if !roots.is_empty() {
+        let rules = Rules {
+            skip_muted: true,
+            skip_disabled: true,
+            used_angles_only: false,
+        };
+        state.played = Some(reach(graph, roots, rules, warnings).items);
+    }
+}
+
 struct Candidate {
+    spare: bool,
     old: String,
     src: String,
     frame: Option<String>,
@@ -512,6 +579,7 @@ struct Planner<'a> {
     options: &'a Options,
     project_dir: String,
     project_key: String,
+    played: Option<HashSet<String>>,
     dest: &'a str,
     files: HashMap<String, &'a Value>,
     projects: &'a [Value],
@@ -590,15 +658,16 @@ impl Planner<'_> {
         offline: bool,
         owner: Option<usize>,
         aep: Option<usize>,
+        spareable: bool,
     ) -> Option<Candidate> {
         let old = entry["fullpath"]
             .as_str()
             .or_else(|| entry["mediaPath"].as_str());
-        if offline {
-            self.warnings
-                .add(format!("offline: {}", old.unwrap_or(name)));
+        let old = old.filter(|s| !s.is_empty());
+        if offline && old.is_none() {
+            self.warnings.add(format!("offline: {name}"));
         }
-        let old = old.filter(|s| !s.is_empty())?;
+        let old = old?;
         let owner_dir = owner.map(|i| paths::parent_path(strv(&self.projects[i]["path"])));
         let base = owner_dir.as_deref().unwrap_or(&self.project_dir);
         let raw = aep
@@ -638,20 +707,29 @@ impl Planner<'_> {
             || exists == Some(&Value::Null)
             || (wrong && !folder && !frame)
         {
-            let reason = if exists == Some(&Value::Bool(false)) {
+            unavailable = Some(if exists == Some(&Value::Bool(false)) {
                 "missing"
             } else if wrong {
                 "wrong target type"
             } else {
                 "unavailable"
-            };
-            self.warnings.add(format!("{reason}: {source}"));
-            unavailable = Some(reason);
+            });
         }
         if offline && exists != Some(&Value::Bool(true)) {
             unavailable.get_or_insert("offline");
         }
+        let spare = spareable
+            && unavailable.is_some()
+            && self
+                .played
+                .as_ref()
+                .is_some_and(|played| !played.contains(&self.key(&source)));
+        if let Some(reason) = unavailable {
+            let reason = if spare { "not needed" } else { reason };
+            self.warnings.add(format!("{reason}: {source}"));
+        }
         Some(Candidate {
+            spare,
             old: old.into(),
             src: if frame {
                 paths::parent_path(&source)
@@ -694,7 +772,9 @@ impl Planner<'_> {
         };
         let offline = role != "proxy" && (truth(&item["isOffline"]) || item["kind"] == "offline");
         let aep = self.project(entry, old);
-        let candidate = self.candidate(entry, strv(&item["name"]), kind, offline, None, aep);
+        let spareable = item.get("id").is_some() && role != "unassigned";
+        let name = strv(&item["name"]);
+        let candidate = self.candidate(entry, name, kind, offline, None, aep, spareable);
         if candidate.is_some() || aep.is_some() {
             result.push(Premiere {
                 candidate,
@@ -908,6 +988,7 @@ impl Planner<'_> {
                 truth(&entry["isOffline"]),
                 Some(aep),
                 nested,
+                false,
             );
             if truth(&entry["aep"]["error"]) {
                 self.warnings.add(format!(
@@ -959,7 +1040,7 @@ impl Planner<'_> {
         }
         let payload = json!({"mediaPath":path,"file":entry["file"],"isFolder":entry["isFolder"]});
         let Some(record) = self
-            .candidate(&payload, "", kind, false, None, None)
+            .candidate(&payload, "", kind, false, None, None, false)
             .filter(|c| c.unavailable.is_none())
         else {
             return;
@@ -1018,6 +1099,7 @@ pub fn plan_collect(inventory: &Value, options: &Options) -> Result<Plan, String
     let mut plan = Planner {
         options,
         project_dir: project_dir.clone(),
+        played: None,
         project_key: key(&project_dir),
         dest: if options.in_place {
             &project_dir
@@ -1085,6 +1167,28 @@ pub fn plan_collect(inventory: &Value, options: &Options) -> Result<Plan, String
         plan.warnings.add("Team Project hint");
     }
     let used = selection(premiere, options, &mut plan.warnings);
+    if let Some(ids) = &used.played {
+        let mut played = HashSet::new();
+        for item in arr(&premiere["items"])
+            .iter()
+            .chain(arr(&premiere["timelineItems"]))
+            .filter(|v| ids.contains(&id(&v["id"])))
+        {
+            let proxy = json!({"mediaPath":item["proxyPath"],"file":item["proxyFile"]});
+            for entry in [item, &proxy]
+                .into_iter()
+                .chain(arr(&item["additionalMedia"]))
+            {
+                let path = entry["file"]["path"]
+                    .as_str()
+                    .or_else(|| entry["mediaPath"].as_str());
+                if let Some(path) = path.filter(|path| !path.is_empty()) {
+                    played.insert(plan.key(path));
+                }
+            }
+        }
+        plan.played = Some(played);
+    }
     let roles = SequenceRoles {
         main: arr(&premiere["sequences"])
             .iter()
@@ -1204,6 +1308,9 @@ pub fn plan_collect(inventory: &Value, options: &Options) -> Result<Plan, String
             if let Some(reason) = record.unavailable {
                 row["unavailable"] = json!(reason);
             }
+            if record.spare {
+                row["spare"] = json!(true);
+            }
             plan.relink.premiere.push(row);
             dest = Some(placed);
         }
@@ -1305,5 +1412,6 @@ pub fn plan_collect(inventory: &Value, options: &Options) -> Result<Plan, String
         rebin_plan,
         copy_groups: plan.groups,
         chosen_sequences: used.chosen_sequences,
+        keep: used.keep,
     })
 }

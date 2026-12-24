@@ -101,6 +101,61 @@ for (const [engine, [command, ...prefix]] of Object.entries(engines)) describe(e
     assert.match(await readFile(join(out, 'TotalCollect-report.md'), 'utf8'), /1 links left at the original location/);
   });
 
+  // [stored path fields, item name] with a sequence that uses only the first ones.
+  const timeline = (clips, used) => gzipSync('<PremiereData><Project ObjectRef="1"/><Project ObjectID="1"><RootProjectItem ObjectURef="root"/></Project>' +
+    '<RootProjectItem ObjectUID="root"><ProjectItemContainer><Items><Item ObjectURef="cut-item"/><Item ObjectURef="bin"/></Items></ProjectItemContainer></RootProjectItem>' +
+    '<BinProjectItem ObjectUID="bin"><ProjectItem><Name>Clips</Name></ProjectItem><ProjectItemContainer><Items>' +
+    clips.map((_, i) => `<Item ObjectURef="item${i}"/>`).join('') + '</Items></ProjectItemContainer></BinProjectItem>' +
+    '<ClipProjectItem ObjectUID="cut-item"><ProjectItem><Name>Cut</Name></ProjectItem><MasterClip ObjectURef="cut-master"/></ClipProjectItem>' +
+    '<MasterClip ObjectUID="cut-master"><Clips><Clip ObjectURef="cut-clip"/></Clips></MasterClip>' +
+    '<VideoClip ObjectUID="cut-clip"><Clip><Source ObjectURef="cut-source"/></Clip></VideoClip>' +
+    '<VideoSequenceSource ObjectUID="cut-source"><SequenceSource><Sequence ObjectURef="cut"/></SequenceSource></VideoSequenceSource>' +
+    '<Sequence ObjectUID="cut"><Name>Cut</Name><TrackGroups><TrackGroup><Second ObjectRef="20"/></TrackGroup></TrackGroups></Sequence>' +
+    '<VideoTrackGroup ObjectID="20"><TrackGroup><Tracks><Track ObjectURef="track"/></Tracks></TrackGroup></VideoTrackGroup>' +
+    '<VideoClipTrack ObjectUID="track"><ClipTrack><ClipItems><TrackItems>' +
+    clips.slice(0, used).map((_, i) => `<TrackItem ObjectRef="${100 + i}"/>`).join('') + '</TrackItems></ClipItems></ClipTrack></VideoClipTrack>' +
+    clips.map((fields, i) => (i < used ? `<VideoClipTrackItem ObjectID="${100 + i}"><ClipTrackItem><SubClip ObjectRef="${200 + i}"/></ClipTrackItem></VideoClipTrackItem>` +
+      `<SubClip ObjectID="${200 + i}"><MasterClip ObjectURef="master${i}"/><Clip ObjectURef="clip${i}"/></SubClip>` : '') +
+      `<ClipProjectItem ObjectUID="item${i}"><ProjectItem><Name>Clip ${i}</Name></ProjectItem><MasterClip ObjectURef="master${i}"/></ClipProjectItem>` +
+      `<MasterClip ObjectUID="master${i}"><Clips><Clip ObjectURef="clip${i}"/></Clips></MasterClip>` +
+      `<VideoClip ObjectUID="clip${i}"><Clip><Source ObjectURef="source${i}"/></Clip></VideoClip>` +
+      `<VideoMediaSource ObjectUID="source${i}"><MediaSource><Media ObjectURef="media${i}"/></MediaSource></VideoMediaSource>` +
+      `<Media ObjectUID="media${i}">${Object.entries(fields).map(([tag, path]) => `<${tag}>${xmlText(path)}</${tag}>`).join('')}</Media>`).join('') + '</PremiereData>');
+
+  test('a clip whose first stored address is dead is found at its other address', async (t) => {
+    const { dir, project, out, run, links } = await fixture(t, { 'drive/clip.mov': 'CLIP' });
+    await writeFile(project, timeline([{ ActualMediaFilePath: join(dir, 'gone/clip.mov'), FilePath: join(dir, 'drive/clip.mov') }], 1));
+    passed(run());
+    assert.equal(await readFile(join(out, 'Video/MOV/clip.mov'), 'utf8'), 'CLIP');
+    const { pathFields } = (await links()).items.find(({ mediaPath }) => mediaPath);
+    for (const [path] of Object.values(pathFields)) assert.equal(path, join(out, 'Video/MOV/clip.mov'));
+  });
+
+  test('a missing file fails the package only when the edit uses it', async (t) => {
+    const { dir, project, out, run } = await fixture(t, { 'a.mov': 'A' });
+    const clips = [{ FilePath: join(dir, 'a.mov') }, { FilePath: join(dir, 'lost.mov') }];
+    await writeFile(project, timeline(clips, 1));
+    passed(run());
+    assert.match(await readFile(join(out, 'TotalCollect-report.md'), 'utf8'), /not needed: .*lost\.mov/);
+    await writeFile(project, timeline(clips, 2));
+    assert.notEqual(run(join(dir, 'second')).status, 0);
+  });
+
+  test('--clean leaves only what the edit uses, in every layout', async (t) => {
+    const { dir, project, run, links } = await fixture(t, { 'a.mov': 'A', 'b.mov': 'B' });
+    await writeFile(project, timeline([{ FilePath: join(dir, 'a.mov') }, { FilePath: join(dir, 'b.mov') }, { FilePath: join(dir, 'lost.mov') }], 1));
+    const before = await readFile(project);
+    for (const structure of ['type', 'bins']) {
+      const dest = join(dir, structure);
+      passed(run(dest, '--clean', '--structure', structure));
+      assert.deepEqual((await tree(dest)).filter((f) => f.endsWith('.mov')), [structure === 'type' ? 'Video/MOV/a.mov' : 'Clips/a.mov']);
+      const packaged = await links(dest);
+      assert.deepEqual(packaged.items.map(({ name }) => name).sort(), ['Clip 0', 'Cut']);
+      assert.deepEqual(packaged.unassignedMedia, []);
+    }
+    assert.deepEqual(await readFile(project), before);
+  });
+
   test('an XMP file beside a clip travels with it', async (t) => {
     const { out, run } = await fixture(t, { 'clip.mov': 'CLIP', 'clip.xmp': 'XMP' }, ['clip.mov']);
     passed(run());

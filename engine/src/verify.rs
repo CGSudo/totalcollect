@@ -74,7 +74,7 @@ pub fn resolve_path(path: &str, base: &str) -> Result<String, String> {
 
 struct Verify<'a> {
     root: String,
-    expected_outside: HashSet<&'a str>,
+    expected_outside: HashMap<&'a str, bool>,
     outside: HashSet<String>,
     metadata: HashMap<String, Result<Option<fs::Metadata>, String>>,
     result: Verification,
@@ -186,7 +186,11 @@ impl Verify<'_> {
             } else {
                 self.result.checked.after_effects += 1;
             }
-            if !paths::inside(&key, &self.root) && self.expected_outside.contains(key.as_str()) {
+            let expected = self.expected_outside.get(key.as_str()).copied();
+            if expected == Some(true) {
+                continue;
+            }
+            if !paths::inside(&key, &self.root) && expected.is_some() {
                 if self.outside.insert(target.clone()) {
                     self.result.left_out.push(target);
                 }
@@ -210,13 +214,16 @@ pub fn verify_package(root: &str, projects: Vec<String>) -> Result<Verification,
 pub fn verify_package_with_left_out(
     root: &str,
     mut projects: Vec<String>,
-    left_out: &[(String, String)],
+    left_out: &[crate::relink::LeftOut],
 ) -> Result<Verification, String> {
     let root = resolve_path(root, "/")?;
     let mut verify = Verify {
         root: paths::path_key(&root, "/"),
         metadata: HashMap::new(),
-        expected_outside: left_out.iter().map(|(key, _)| key.as_str()).collect(),
+        expected_outside: left_out
+            .iter()
+            .map(|(key, _, spare)| (key.as_str(), *spare))
+            .collect(),
         outside: HashSet::new(),
         result: Verification {
             ok: false,

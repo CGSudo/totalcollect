@@ -76,7 +76,7 @@ Bug reports, ideas and code are welcome. Start with [CONTRIBUTING.md](CONTRIBUTI
 
 ## Licence
 
-TotalCollect is open source under the [Apache License 2.0](LICENSE). You may use it, change it and share it, for free or for money. If you share it or a version you changed, you must:
+TotalCollect is free to use and closed source. All rights reserved: see [LICENSE](LICENSE).
 
 - include the licence and the [NOTICE](NOTICE) file, which credits CG Sudo
 - say in the files you changed that you changed them

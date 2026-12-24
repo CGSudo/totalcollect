@@ -31,6 +31,7 @@ fn options(value: &Value) -> planner::Options {
     result.in_place = truth(&value["inPlace"]);
     result.outside_only = truth(&value["outsideProjectOnly"]);
     result.used_only = truth(&value["usedOnly"]);
+    result.clean = truth(&value["clean"]);
     result.skip_muted = truth(&value["skipMuted"]);
     result.skip_disabled = truth(&value["skipDisabled"]);
     result.used_angles_only = truth(&value["usedAnglesOnly"]);
@@ -49,14 +50,16 @@ fn replay(case: &Value) -> Result<Value, String> {
     let source = strv(&args[0]);
     Ok(match strv(&case["method"]) {
         "planCollect" => json!(planner::plan_collect(&args[0], &options(&args[1]))?),
+        "cleanPrproj" => json!(prproj::clean_prproj(source, args[1].as_array().unwrap())?),
         "pointerHtml" => json!(pointer::pointer_html(source, &text(&args[1]["binPath"]))),
         "mediaPathKey" => json!(prproj::media_path_key(source, strv(&args[1]))),
         "parsePrproj" => json!(prproj::parse_prproj(source)?),
         "rewritePrproj" => {
-            let result = prproj::rewrite_prproj(
+            let result = prproj::rewrite_prproj_with_sequences(
                 source,
                 strv(&args[1]["target"]),
                 truth(&args[1]["rebinByType"]),
+                args[1]["chosenSequences"].as_array().map(Vec::as_slice),
                 |path| args[2][path].as_str().map(str::to_owned),
             )?;
             let mut value = json!({"xml":result.xml, "linked":result.linked});

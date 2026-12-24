@@ -1,24 +1,27 @@
 import { parseAep, rewriteAep } from './aep.js';
 import { pathKey, planCollect } from './planner.js';
-import { mediaPathKey, rewritePrproj } from './prproj.js';
+import { cleanPrproj, mediaPathKey, rewritePrproj } from './prproj.js';
 
 export const collectedBase = (base, inPlace) => base + (inPlace ? ' (TotalCollect)' : '');
 
-// Links the chosen options leave at their originals, as [key, original path]. Any other outside link is a failure.
+// Links left at their originals, as [key, original path]: by an option, or spare (missing, and never seen or heard).
+// Any other outside link is a failure.
 export function leftOutLinks(inventory, options, plan) {
-  const { usedOnly, sequences, skipMuted, skipDisabled, usedAnglesOnly, outsideProjectOnly, proxyMode = 'both' } = options;
-  if (!usedOnly && !sequences?.length && !skipMuted && !skipDisabled && !usedAnglesOnly && !outsideProjectOnly
-    && proxyMode === 'both') return [];
+  const { usedOnly, clean, sequences, skipMuted, skipDisabled, usedAnglesOnly, outsideProjectOnly, proxyMode = 'both' } = options;
+  const spares = plan.relinkMap.premiere.filter(({ spare }) => spare)
+    .map(({ oldPath }) => [mediaPathKey(oldPath, inventory.input), oldPath, true]);
+  if (!usedOnly && !clean && !sequences?.length && !skipMuted && !skipDisabled && !usedAnglesOnly && !outsideProjectOnly
+    && proxyMode === 'both') return spares;
   const links = ({ copies, relinkMap }) => {
     const sources = new Map(copies.map(({ src, dest }) => [dest, src]));
     return new Map([...copies.map(({ src }) => [pathKey(src), src]),
       ...[...relinkMap.premiere, ...relinkMap.ae].map(({ oldPath, newPath, aepDest }) =>
         [mediaPathKey(oldPath, sources.get(aepDest) ?? inventory.input), sources.get(newPath) ?? oldPath])]);
   };
-  const all = links(planCollect(inventory, { ...options, usedOnly: false, sequences: undefined, skipMuted: false,
+  const all = links(planCollect(inventory, { ...options, usedOnly: false, clean: false, sequences: undefined, skipMuted: false,
     skipDisabled: false, usedAnglesOnly: false, outsideProjectOnly: false, proxyMode: 'both' }));
   for (const key of links(plan).keys()) all.delete(key);
-  return [...all];
+  return [...all, ...spares];
 }
 
 // AE names an imported sequence "shot_[0001-0100].exr"; frames missing at the source render as gaps.
@@ -57,7 +60,8 @@ export async function rewriteCollection({ source, xml, projectFile, plan, prepar
   }
 
   async function link(entry, owner, links, format = (path) => path) {
-    const { oldPath, newPath, unavailable } = entry;
+    const { oldPath, newPath, unavailable, spare } = entry;
+    if (spare) return;
     const path = io.output(newPath);
     if (unavailable) {
       recordFailure(oldPath, 'Source ' + unavailable + '. Expected collected path: ' + path);
@@ -130,7 +134,7 @@ export async function rewriteCollection({ source, xml, projectFile, plan, prepar
   }
   for (const entry of plan.relinkMap.premiere) await link(entry, source, links);
   if (rebinByType) progress({ phase: 'rebin', done: 0, total: 1, message: 'Organizing Premiere Project panel by type' });
-  const project = rewritePrproj(xml, { target, resolvePath: (path) => links.get(mediaPathKey(path, source)), rebinByType,
+  const project = rewritePrproj(plan.keep ? cleanPrproj(xml, plan.keep) : xml, { target, resolvePath: (path) => links.get(mediaPathKey(path, source)), rebinByType,
     chosenSequences: plan.chosenSequences });
   if (project.rebin) progress({ phase: 'rebin', done: 1, total: 1, message: 'Verified Premiere Project panel bins',
     rebin: project.rebin });

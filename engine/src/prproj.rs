@@ -1715,6 +1715,158 @@ fn item_list(rows: impl IntoIterator<Item = Attributes>, newline: &str) -> Strin
     lines.join(newline)
 }
 
+fn prune(
+    xml: &Xml,
+    bin: Ref,
+    wanted: &HashSet<&str>,
+    seen: &mut HashSet<Ref>,
+    lists: &mut Vec<(usize, Vec<usize>)>,
+    dropped: &mut HashSet<usize>,
+) -> bool {
+    seen.insert(bin);
+    let items = xml.child(xml.container(bin), "Items");
+    let mut rows = Vec::new();
+    for &entry in xml.get(items) {
+        let target = xml.resolve(Some(entry));
+        let keep = if target.is_none() {
+            true
+        } else if xml.tag(target) != "BinProjectItem" {
+            xml.id(target).is_some_and(|id| wanted.contains(id))
+        } else {
+            seen.contains(&target) || prune(xml, target, wanted, seen, lists, dropped)
+        };
+        if keep {
+            rows.push(entry);
+        } else {
+            dropped.insert(entry);
+        }
+    }
+    let any = !rows.is_empty();
+    if let Some(items) = items.filter(|_| rows.len() < xml.get(items).len()) {
+        lists.push((items, rows));
+    }
+    any
+}
+
+/// Takes the panel items that are not in keep out of the project, with emptied bins and every object only they used.
+/// Premiere saves only what the project reaches, so this leaves the file Premiere would write after deleting them.
+pub fn clean_prproj(source: &str, keep: &[Value]) -> Result<String, String> {
+    let xml = Xml::read(source)?;
+    let newline = if source.contains("\r\n") {
+        "\r\n"
+    } else {
+        "\n"
+    };
+    let wanted: HashSet<_> = keep.iter().filter_map(Value::as_str).collect();
+    let mut lists = Vec::new();
+    let mut dropped = HashSet::new();
+    prune(
+        &xml,
+        xml.root,
+        &wanted,
+        &mut HashSet::new(),
+        &mut lists,
+        &mut dropped,
+    );
+
+    let top = xml.get(Some(xml.project));
+    let named = |node, name| xml.attr(Some(node), name).is_some_and(|s| !s.is_empty());
+    let mut pending: Vec<_> = top
+        .iter()
+        .copied()
+        .filter(|&i| !named(i, "ObjectID") && !named(i, "ObjectUID"))
+        .collect();
+    let mut kept: HashSet<_> = pending.iter().copied().collect();
+    let mut reached = HashSet::new();
+    while let Some(node) = pending.pop() {
+        reached.insert(node);
+        if dropped.contains(&node) {
+            continue;
+        }
+        if named(node, "ObjectRef") || named(node, "ObjectURef") {
+            if let Some(target) = xml
+                .resolve(Some(node))
+                .filter(|&target| kept.insert(target))
+            {
+                pending.push(target);
+            }
+        }
+        pending.extend(xml.get(Some(node)));
+    }
+
+    let mut patches: Vec<Patch> = Vec::new();
+    for (items, rows) in lists {
+        if reached.contains(&items) {
+            let rows = rows.iter().map(|&i| xml.nodes[i].attrs.clone());
+            let node = &xml.nodes[items];
+            patches.push((node.offset, node.after, item_list(rows, newline)));
+        }
+    }
+    for (index, &i) in top.iter().enumerate() {
+        if !kept.contains(&i) {
+            let before = index
+                .checked_sub(1)
+                .map(|index| xml.nodes[top[index]].after);
+            let node = &xml.nodes[i];
+            patches.push((before.unwrap_or(node.offset), node.after, String::new()));
+        }
+    }
+    // Premiere writes shared binary data once and repeats only its hash. Data that left with an unused item moves to the next user.
+    let mut removed = HashMap::new();
+    let mut present = HashSet::new();
+    let mut waiting = Vec::new();
+    let mut stack: Vec<_> = top.iter().rev().map(|&i| (i, !kept.contains(&i))).collect();
+    while let Some((i, away)) = stack.pop() {
+        if let Some(hash) = xml.attr(Some(i), "BinaryHash").filter(|s| !s.is_empty()) {
+            if !xml.text(Some(i)).is_empty() {
+                if away {
+                    removed.insert(hash, i);
+                } else {
+                    present.insert(hash);
+                }
+            } else if !away {
+                waiting.push((hash, i));
+            }
+        }
+        stack.extend(xml.get(Some(i)).iter().rev().map(|&i| (i, away)));
+    }
+    for (hash, i) in waiting {
+        let Some(&holder) = removed.get(hash) else {
+            continue;
+        };
+        if !present.insert(hash) {
+            continue;
+        }
+        let (node, holder) = (&xml.nodes[i], &xml.nodes[holder]);
+        let open = &source[node.offset..node.start];
+        let open = open.strip_suffix('>').unwrap_or(open);
+        let open = open.strip_suffix('/').unwrap_or(open).trim_end();
+        let data = &source[holder.start..holder.end.unwrap_or(holder.start)];
+        patches.push((
+            node.offset,
+            node.after,
+            format!("{open}>{data}</{}>", node.tag),
+        ));
+    }
+    patched(source, patches)
+}
+
+fn patched(source: &str, mut patches: Vec<Patch>) -> Result<String, String> {
+    patches.sort_by_key(|patch| patch.0);
+    let mut output = String::with_capacity(source.len());
+    let mut cursor = 0;
+    for (start, end, text) in patches {
+        if start < cursor {
+            return Err("Overlapping Premiere XML rewrite spans".into());
+        }
+        output.push_str(&source[cursor..start]);
+        output.push_str(&text);
+        cursor = end;
+    }
+    output.push_str(&source[cursor..]);
+    Ok(output)
+}
+
 fn bin_name(xml: &Xml, bin: Ref) -> Option<&str> {
     xml.value(xml.child(bin, "ProjectItem"), "Name")
 }
@@ -2045,7 +2197,7 @@ pub fn rewrite_prproj(
     rewrite_prproj_with_sequences(source, target, rebin_by_type, None, resolve)
 }
 
-pub(crate) fn rewrite_prproj_with_sequences(
+pub fn rewrite_prproj_with_sequences(
     source: &str,
     target: &str,
     rebin_by_type: bool,
@@ -2177,18 +2329,7 @@ pub(crate) fn rewrite_prproj_with_sequences(
             patches.push((entry.start, end, text));
         }
     }
-    patches.sort_by_key(|patch| patch.0);
-    let mut rewritten = String::with_capacity(source.len());
-    let mut cursor = 0;
-    for (start, end, text) in patches {
-        if start < cursor {
-            return Err("Overlapping Premiere XML rewrite spans".into());
-        }
-        rewritten.push_str(&source[cursor..start]);
-        rewritten.push_str(&text);
-        cursor = end;
-    }
-    rewritten.push_str(&source[cursor..]);
+    let rewritten = patched(source, patches)?;
     if let (Some(rebin), Some(before)) = (&rebin, panel) {
         let after = Xml::read(&rewritten)?;
         let layout = panel_layout(&after)?;

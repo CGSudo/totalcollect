@@ -4,7 +4,7 @@ TotalCollect copies a Premiere project and everything it uses into one folder: f
 
 ## Install (once per computer)
 
-1. Save your work and double-click `TotalCollect-0.6.3-Setup.exe`.
+1. Save your work and double-click `TotalCollect-0.6.4-Setup.exe`.
 2. Press **Install**. If Premiere, After Effects or Media Encoder is open, Setup asks you to close it and then continues by itself.
 3. Open Premiere, then **Window > UXP Plugins > TotalCollect**.
 
@@ -50,6 +50,15 @@ You can keep editing while it copies. If you save the project during the run, To
 
 Your choices are remembered.
 
+**Where should it go?**
+
+| Button | What it does |
+| --- | --- |
+| Separate folder | Makes a new folder to send or archive. Press **Choose a folder…** first. The package gets its own folder there, named after the project. **Change…** picks another place |
+| Next to my project | Copies outside files in beside your project and saves a second project named `<project> (TotalCollect)` |
+
+The orange box stays until you choose. The folder is asked for every time and never remembered.
+
 **Which sequences?**
 
 | What you tick | What is copied |
@@ -59,12 +68,13 @@ Your choices are remembered.
 
 The other sequences stay in the project, but their own media is not copied. Nested sequences are included when a chosen sequence uses them. Press **Show** to pick one by hand. A nested sequence you no longer use anywhere is listed there too, if it still has its default name. With 10 or more sequences the panel lists eight, the open one first. Press **Show all** for the rest. The list updates when you save the project.
 
-**Where should it go?**
+**Start clean?**
 
-| Button | What it does |
+| Option | What it does |
 | --- | --- |
-| Separate folder | Makes a new folder to send or archive. TotalCollect asks where when you start, or press **Choose…** to pick it first. The package gets its own folder there, named after the project. **Clear** forgets the choice |
-| Next to my project | Copies outside files in beside your project and saves a second project named `<project> (TotalCollect)` |
+| Clean up unused items | Removes clips, bins and sequences your ticked sequences don't use from the packaged project, and doesn't copy their files. Your own project is never changed |
+
+Muted tracks and disabled clips stay, because they are part of your edit.
 
 **How should it be organised?**
 
@@ -137,7 +147,8 @@ They need the same Premiere and After Effects version or newer (or the older cop
 | What you see | What to do |
 | --- | --- |
 | Red banner about old versions | Close Premiere and run TotalCollect Setup again |
-| Source missing | The original is gone or its drive is off. Reconnect it, or relink it in Premiere, then package again |
+| Source missing | The original is gone or its drive is off. Reconnect it, or relink it in Premiere, then package again. TotalCollect first tries every address Premiere has saved for the file |
+| "Not found, but nothing in your edit shows or plays it" | Nothing. The file is missing, but it is unused, muted or disabled, so the package is still complete |
 | Another program is using a file | Finish the export or copy, then package again |
 | Not enough space | Free some space or choose another folder. A retry only needs room for what is left |
 | Computer or Premiere closed midway | Open the project and package with the same options. It continues |

@@ -37,3 +37,7 @@
 - 2026-12-22 — The panel asks where to copy at every start and forgets the place when a package is complete. A remembered folder could send one client's project into another's.
 - 2026-12-22 — A font brings along families that differ only in a weight or width word (Helvetica Light with Helvetica), because many fonts register each weight as its own family.
 - 2026-12-22 — `launchProcess.extensions` needs an empty string, or `shell.openPath` refuses to open folders.
+- 2026-12-24 — A media file is looked for at every address Premiere stores (`RelativePath`, `ActualMediaFilePath`, then `FilePath`). Files moved to a network drive can keep a dead first address beside the working one.
+- 2026-12-24 — A missing file fails the package only if an active clip on an unmuted track of a packaged sequence uses it. Otherwise it is listed as "not needed" and its link stays as it was. Private media with no panel item still fails, because it can belong to a merged clip.
+- 2026-12-24 — "Clean up unused items" removes panel items and then every object the project no longer reaches, which is what Premiere saves after a delete. Shared binary data moves to the next object that uses its hash. Only the packaged copy is cleaned.
+- 2026-12-24 — The panel starts with the folder question. Until a folder is chosen, that box holds the only orange button.
