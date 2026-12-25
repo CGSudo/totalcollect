@@ -25,4 +25,5 @@
 ## Optional
 
 - [Full text](https://cgsudo.github.io/totalcollect/llms-full.txt): All pages in one file
+- [CG Sudo portfolio](https://cgsudo.pages.dev/): The maker and other tools
 - [CG Sudo on LinkedIn](https://www.linkedin.com/in/cgsudo): The maker

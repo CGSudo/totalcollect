@@ -89,4 +89,4 @@ Not affiliated with or endorsed by Adobe.
 
 I'm CG Sudo. I built TotalCollect to hand over Premiere projects without missing files.
 
-[LinkedIn](https://www.linkedin.com/in/cgsudo) · [GitHub](https://github.com/CGSudo) · [cgsudo@proton.me](mailto:cgsudo@proton.me)
+[Portfolio](https://cgsudo.pages.dev/) · [LinkedIn](https://www.linkedin.com/in/cgsudo) · [GitHub](https://github.com/CGSudo) · [cgsudo@proton.me](mailto:cgsudo@proton.me)
